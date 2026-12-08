@@ -1,6 +1,6 @@
 import { h, mount, toast, confirmDialog, formDialog, field, empty, skeleton } from "../lib/dom.js";
 import { state, roleOf, effectiveSchoolId } from "../lib/store.js";
-import { listTeachers, setTeacher, saveSchool, loadTerm, saveTerm, nationalHolidays, addHoliday, studentsOnce, rebuildStudentAttendance, exportCollection, currentSessionLabel, bulkStudentAction, termId } from "../lib/data.js";
+import { adminsOf, listTeachers, setTeacher, saveSchool, loadTerm, saveTerm, nationalHolidays, addHoliday, studentsOnce, rebuildStudentAttendance, exportCollection, currentSessionLabel, bulkStudentAction, termId } from "../lib/data.js";
 import { input, select, rolePicker, classLabel, friendlyAuthError } from "./common.js";
 import { showDate } from "../lib/dates.js";
 import { dateSelect, sessionOptions } from "../lib/datepick.js";
@@ -31,10 +31,12 @@ export async function overviewView(host) {
 export async function teachersView(host) {
   mount(host, h("h1", {}, "Teachers"), skeleton(4));
   const structure = state.school.structure;
-  let list; try { list = await listTeachers(); } catch (e) { return mount(host, h("h1", {}, "Teachers"), empty("Cannot load teachers", friendlyAuthError(e))); }
+  let list, admins = []; try { list = await listTeachers(); admins = await adminsOf(effectiveSchoolId()).catch(() => []); } catch (e) { return mount(host, h("h1", {}, "Teachers"), empty("Cannot load teachers", friendlyAuthError(e))); }
   const draw = () => {
     const group = (st, title) => { const l = list.filter((t) => t.status === st); return l.length ? [h("h2", {}, `${title} (${l.length})`), h("div", { class: "list" }, l.map((t) => h("div", { class: "row-card" }, h("div", {}, h("strong", {}, t.name), h("div", { class: "hint" }, `${t.email} · ${t.phone}`), summary(t)), h("button", { class: "btn btn-sm", type: "button", onclick: () => review(t) }, st === "pending" ? "Review" : "Edit")))) ] : null; };
-    mount(host, h("h1", {}, "Teachers"), list.length ? [group("pending", "Waiting for approval"), group("active", "Approved"), group("rejected", "Not approved"), group("suspended", "Suspended")] : empty("No teachers yet", "Teachers who register under your school appear here for approval."));
+    const adminGroup = admins.filter((a) => a.status === "active").length ? [h("h2", {}, "School administrators"), h("p", { class: "hint" }, "Administrators can work in every class and subject, so they need no class or subject assigned. A teacher you made an administrator stays listed here."),
+      h("div", { class: "list" }, admins.filter((a) => a.status === "active").map((a) => h("div", { class: "row-card" }, h("div", {}, h("strong", {}, a.name || a.email), h("div", { class: "hint" }, [a.email, a.phone].filter(Boolean).join(" · ")), h("div", { class: "hint" }, "Administrator · full access to all classes and subjects")))))] : null;
+    mount(host, h("h1", {}, "Teachers"), adminGroup, list.length ? [group("pending", "Waiting for approval"), group("active", "Approved"), group("rejected", "Not approved"), group("suspended", "Suspended")] : empty("No teachers yet", "Teachers who register under your school appear here for approval."));
   };
   const summary = (t) => { const ct = t.classTeacherKey ? `Class teacher: ${classLabel(t.classTeacherKey)}` : t.requested?.classTeacher ? `Asked to be class teacher: ${t.requested.classTeacher.class}${t.requested.classTeacher.arm}` : ""; const subs = (t.assignmentsList || t.requested?.assignments || []); const names = [...new Set(subs.map((a) => a.subject))]; return h("div", { class: "hint" }, [ct, names.length ? `Subjects: ${names.join(", ")}` : ""].filter(Boolean).join(" · ")); };
   function review(t) {

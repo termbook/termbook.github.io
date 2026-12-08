@@ -29,7 +29,7 @@ Termbook gives each school a daily AM/PM attendance register and per-subject sco
 - Progress tracking with charts for each student and for a whole class or subject, for class teachers, subject teachers, admins, the owner and, for their own child, parents.
 - Parent accounts that link several children (even at different schools), follow attendance, send absence notes and update the child's family and health details.
 - Platform owner tools: school verification, audit log, national holidays and backups.
-- Light and dark themes, installable PWA, print styles for report cards.
+- Clean, light, mobile-first design, installable PWA, print styles for report cards.
 
 ## How to use it
 

@@ -66,3 +66,10 @@ describe("student file import", () => {
   });
   it("flags unreadable dates", () => { expect(parseText("Name,Date of birth\nA B,sometime")[0]).toMatchObject({ dob: "", dobBad: true }); });
 });
+
+describe("one file with several classes", () => {
+  it("reads the Class and Arm of every row so each student can be placed", () => {
+    const rows = parseStudentTable([["Name", "Gender", "Class", "Arm"], ["A ONE", "M", "JSS 3", "a"], ["B TWO", "F", "SS1", "Science"], ["C THREE", "F", "JSS3", "B"]]);
+    expect(rows.map((r) => [r.class, r.arm])).toEqual([["JSS3", "a"], ["SS1", "Science"], ["JSS3", "B"]]);
+  });
+});

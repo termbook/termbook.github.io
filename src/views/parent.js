@@ -5,7 +5,7 @@ import { input, select, msg, friendlyAuthError, loadNg } from "./common.js";
 import { renderReportCard } from "./reportcard.js";
 import { printNodes } from "./scores.js";
 import { studentPanel } from "./progress.js";
-import { FIELDS, GROUPS } from "../lib/studentFields.js";
+import { FIELDS, GROUPS, cleanNin, guardianChoice } from "../lib/studentFields.js";
 import { weeklyAttendance, absentDays } from "../lib/progress.js";
 import { barChart } from "../lib/charts.js";
 import { dateSelect } from "../lib/datepick.js";
@@ -54,15 +54,15 @@ function detailsForm(link, child) {
   const group = (key, title, hint) => { const fs = priv.filter((f) => f.group === key); return fs.length ? h("fieldset", { class: "sect" }, h("legend", {}, title), hint ? h("p", { class: "hint" }, hint) : null, h("div", { class: "form-grid" }, fs.map((f) => { const w = field(f.label, inputs[f.key]); if (f.type === "textarea") w.classList.add("full"); return w; }))) : null; };
   Promise.all([loadNg(), loadPrivateFor(link.schoolId, link.studentId)]).then(([list, p]) => {
     ng = list; inputs.stateOfOrigin.replaceChildren(...[["", "Choose state"], ...ng.map((x) => [x.name, x.name])].map(([v, t]) => h("option", { value: v, selected: v === p.stateOfOrigin }, t))); fillLga(p.lgaOfOrigin || "");
-    for (const f of priv) if (f.type !== "state" && f.type !== "lga") inputs[f.key].value = p[f.key] || ""; if (p.religion) { relOn.checked = true; rel.hidden = false; rel.value = p.religion; }
+    for (const f of priv) if (f.type !== "state" && f.type !== "lga") inputs[f.key].value = (f.key === "relationship" ? guardianChoice(p[f.key]) : p[f.key]) || ""; if (p.religion) { relOn.checked = true; rel.hidden = false; rel.value = p.religion; }
   });
   mount(host, h("form", { novalidate: true, onsubmit: async (e) => {
     e.preventDefault(); const values = {};
-    for (const f of priv) { const v = String(inputs[f.key].value || "").trim(); if (v && f.type === "tel" && !validPhone(v)) return msg(out, `${f.label}: enter a valid Nigerian phone number.`); if (v && f.type === "email" && !/^\S+@\S+\.\S+$/.test(v)) return msg(out, `${f.label}: enter a valid email address.`); values[f.key] = f.type === "tel" ? v.replace(/[\s-]/g, "") : v; }
+    for (const f of priv) { const v = String(inputs[f.key].value || "").trim(); if (v && f.type === "nin" && !cleanNin(v)) return msg(out, `${f.label}: a NIN has 11 digits.`); if (v && f.type === "tel" && !validPhone(v)) return msg(out, `${f.label}: enter a valid Nigerian phone number.`); if (v && f.type === "email" && !/^\S+@\S+\.\S+$/.test(v)) return msg(out, `${f.label}: enter a valid email address.`); values[f.key] = f.type === "tel" ? v.replace(/[\s-]/g, "") : v; }
     values.religion = relOn.checked ? rel.value : "";
     try { await saveParentPrivate(link.schoolId, link.studentId, values); msg(out, "Saved. The school can see these details.", "ok"); } catch (err) { msg(out, friendlyAuthError(err)); }
   } }, h("p", { class: "muted" }, `Keep ${child.name}'s details up to date. Only the school admin and the class teacher can see them. Health details are sensitive: enter only what you are happy for the school to know.`),
-    group("student", "About the child"), group("contact", "Parent or guardian (main contact)"), group("family", "Father and mother"), group("emergency", "Emergency contact", "Someone the school can call if you cannot be reached."),
+    group("student", "About the child"), group("family", "Father and mother"), group("contact", "Primary guardian (main contact)"), group("emergency", "Emergency contact", "Someone the school can call if you cannot be reached."),
     group("health", "Health", "Allergies, conditions and medicine the school should know about."), group("other", "Other"),
     h("label", { class: "chk" }, relOn, "Record religion (optional, sensitive)"), rel, out, h("div", { class: "stack-row" }, h("button", { class: "btn btn-primary", type: "submit" }, "Save details"))));
   void GROUPS; return host;

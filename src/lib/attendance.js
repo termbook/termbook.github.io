@@ -171,6 +171,14 @@ export function termSummary({ students, attendance, holidays, termStart, weeks, 
     return { st, pts, pct: percent(pts, maxPts) };
   });
   const grandExpected = maxPts * students.length;
+  // Males and females each get their own rows and totals, in register order.
+  const groups = {};
+  for (const gender of ["M", "F"]) {
+    const members = rows.filter((r) => r.st.gender === gender);
+    const actual = members.reduce((sum, r) => sum + r.pts, 0);
+    const expected = maxPts * members.length;
+    groups[gender] = { rows: members, actual, expected, pct: percent(actual, expected) };
+  }
   return {
     schoolDays: schoolDays.length,
     maxPts,
@@ -178,6 +186,7 @@ export function termSummary({ students, attendance, holidays, termStart, weeks, 
     grandActual,
     grandExpected,
     grandPct: percent(grandActual, grandExpected),
+    groups,
     atRisk: rows.filter((r) => r.pct < atRiskBelow).length,
   };
 }

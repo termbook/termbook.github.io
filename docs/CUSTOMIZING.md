@@ -3,8 +3,8 @@
 | To change | Edit this file | Notes |
 |---|---|---|
 | Platform name | `src/lib/config.js` (inside the app), then `public/index.html`, `public/404.html`, `app/index.html` and `public/manifest.webmanifest` | The static pages are plain HTML, so search each for "Termbook". |
-| Colours | `public/css/tokens.css` | Change `--primary` and `--accent` (light) and the same names under `[data-theme="dark"]`. Keep text contrast readable. |
-| Fonts | `public/css/tokens.css` and `public/assets/fonts/` | Fonts are free for commercial use (Plus Jakarta Sans and Young Serif, SIL Open Font License). |
+| Colours | `public/css/tokens.css` | Change `--primary` and `--accent`. Termbook is light-only. Keep text contrast readable. |
+| Fonts | `public/css/tokens.css` and `public/assets/fonts/` | Fonts are free for commercial use (Plus Jakarta Sans and JetBrains Mono, SIL Open Font License). |
 | Landing page text | `public/index.html` | Plain HTML. |
 | Logo and icons | `public/assets/icons/logo.svg`, `public/favicon.svg` | The PNG icons and `og-image.png` must be remade if the logo changes. |
 | Score weights and grade boundaries | In the app: **Setup > Scoring** (school admin) | Change before scoring starts. Defaults are in `src/lib/scores.js`. |

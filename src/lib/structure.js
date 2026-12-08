@@ -25,3 +25,9 @@ export const allSubjects = (structure) => { const b = subjectsByLevel(structure)
 export const classesForSubject = (structure, subject) => structure.classes.filter((c) => subjectsForClass(structure, c.name).includes(subject));
 /** Flat list kept in the school record for older screens and exports. */
 export const unionSubjects = (byLevel) => [...new Set([...byLevel.JSS, ...byLevel.SS])];
+
+/** True when two saved structures hold the same classes, arms and subjects, whatever order the keys came back in. */
+export function sameStructure(a, b) {
+  const norm = (v) => JSON.stringify(v, (_k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, x[k]])) : x));
+  return norm(a ?? null) === norm(b ?? null);
+}
