@@ -75,3 +75,11 @@ Open **Schools**, find the school and press **Replace admin**.
 2. Choose what happens to the current admin: **Remove their access**, or **Keep them as a teacher** (the new admin approves their roles).
 3. Confirm. The change takes effect straight away and is written to the audit log.
 School admins cannot do this themselves.
+
+## Teachers who become administrators
+
+An administrator can work in every class and subject, so no class or subject needs assigning. A teacher you make an administrator is listed under **School administrators** on the Teachers page.
+
+## Removed students
+
+To bring back a student who was removed: Students, tick **Show removed**, select the student, press **Restore**.
