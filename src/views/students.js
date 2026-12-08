@@ -22,7 +22,7 @@ export function studentsView(host) {
   const addKeys = isAdmin ? null : state.profile?.classTeacherKey;
 
   // Filter controls are built once, so typing in the search box is never interrupted by a redraw.
-  const search = h("input", { type: "search", placeholder: "Search by name or admission number", "aria-label": "Search students", value: ui.q, oninput: (e) => { ui.q = e.target.value; ui.page = 0; clearTimeout(search.t); search.t = setTimeout(drawList, 150); } });
+  const search = h("input", { type: "search", placeholder: "Search name or admission no.", "aria-label": "Search students", value: ui.q, oninput: (e) => { ui.q = e.target.value; ui.page = 0; clearTimeout(search.t); search.t = setTimeout(drawList, 150); } });
   const clsSel = select([["", "All classes"], ...structure.classes.map((c) => [c.name, c.name])], ui.cls, { "aria-label": "Class", onchange: (e) => { ui.cls = e.target.value; ui.arm = ""; ui.page = 0; fillArms(); drawList(); } });
   const armSel = select([["", "All arms"]], "", { "aria-label": "Arm or section", onchange: (e) => { ui.arm = e.target.value; ui.page = 0; drawList(); } });
   const fillArms = () => { const arms = ui.cls ? (structure.classes.find((c) => c.name === ui.cls)?.arms || []) : [...new Set(structure.classes.flatMap((c) => c.arms || []))]; armSel.replaceChildren(...[["", "All arms"], ...arms.map((a) => [a, a])].map(([v2, l]) => h("option", { value: v2, selected: v2 === ui.arm }, l))); };
