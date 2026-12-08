@@ -38,10 +38,14 @@ export function formDialog(title, build, wide = false) {
 }
 export const field = (label, input, hint) => { const id = input.focusId || input.id || (input.id = "f" + Math.random().toString(36).slice(2, 8)); return h("div", { class: "field" }, h("label", { for: id }, label), input, hint ? h("p", { class: "hint" }, hint) : null); };
 export const empty = (title, text, action) => h("div", { class: "empty" }, h("h2", {}, title), h("p", {}, text), action || null);
-export const skeleton = (n = 4) => h("div", { "aria-busy": "true", "aria-label": "Loading" }, Array.from({ length: n }, () => h("div", { class: "skeleton skel-row" })));
+export const skeleton = (n = 4) => h("div", { class: "skel", "aria-busy": "true", "aria-label": "Loading" }, h("div", { class: "skel-kpis" }, Array.from({ length: Math.min(4, n) }, () => h("div", { class: "skeleton skel-kpi" }))), Array.from({ length: n }, () => h("div", { class: "skeleton skel-row" })));
 export function downloadCsv(name, rows) {
   const esc = (v) => { let s = v == null ? "" : String(v); if (/^[=@\t\r]/.test(s) || (/^[+-]/.test(s) && !/^[+-]?[\d\s()-]+$/.test(s))) s = "'" + s; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const blob = new Blob(["\uFEFF" + rows.map((r) => r.map(esc).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
   const a = h("a", { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove();
 }
 export const initials = (n) => { const p = String(n).trim().split(/\s+/); return ((p[0]?.[0] || "") + (p[1]?.[0] || "")).toUpperCase(); };
+/** Standard page header: title, optional one-line description and actions on the right (stacking under the title on phones). */
+export const pageHead = (title, sub, ...actions) => h("header", { class: "page-head" }, h("div", { class: "ph-text" }, h("h1", {}, title), sub ? h("p", { class: "ph-sub" }, sub) : null), actions.flat().filter(Boolean).length ? h("div", { class: "ph-actions" }, actions) : null);
+/** A titled panel for grouping content on dashboards. */
+export const panel = (title, sub, ...kids) => h("section", { class: "panel" }, title ? h("div", { class: "panel-h" }, h("h2", {}, title), sub ? h("p", { class: "hint" }, sub) : null) : null, kids);

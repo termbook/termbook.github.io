@@ -1,5 +1,3 @@
-import { initTheme } from "/js/theme.js";
-initTheme(document.getElementById("theme"));
 const header = document.querySelector(".site-header");
 const onScroll = () => header.classList.toggle("scrolled", window.scrollY > 8);
 addEventListener("scroll", onScroll, { passive: true }); onScroll();

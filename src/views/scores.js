@@ -7,6 +7,7 @@ import { toSheetModel } from "../lib/reports.js";
 import { select, classLabel, friendlyAuthError } from "./common.js";
 import { subjectsForClass, armsOf } from "../lib/structure.js";
 import { goToProgress } from "./progress.js";
+import { importScores } from "./scoreImport.js";
 
 let unsub = null; export const stopScores = () => { unsub?.(); unsub = null; };
 const FIELDS = [["a", "1st CA", "a"], ["b", "2nd CA", "b"], ["c", "Open day", "c"], ["e", "Exam", "e"]]; const BONUS = [["at", "Attendance"], ["tb", "Textbook"], ["nb", "Notebook"]];
@@ -147,6 +148,8 @@ export async function scoresView(host) {
   function classTab() {
     const c = model(); mount(body, h("div", { class: "card" }, field("Subject", h("input", { value: cur.subject, disabled: true })), field("Class", h("input", { value: classLabel(cur.key), disabled: true })), field("Teacher", h("input", { value: c.teacher, disabled: true })),
       h("div", { class: "stack-row" }, h("button", { class: "btn btn-primary", onclick: async (e) => { e.target.disabled = true; try { const XLSX = await import("xlsx"); const { rows, merges } = sheetRows(c, w); const ws = XLSX.utils.aoa_to_sheet(rows); ws["!merges"] = merges; const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Scoresheet"); XLSX.writeFile(wb, `${classLabel(cur.key)}_${cur.subject.replace(/\W+/g, "_")}.xlsx`); } catch (err) { toast(friendlyAuthError(err), "error"); } e.target.disabled = false; } }, "Export to Excel"),
+        h("input", { type: "file", id: "score-import", hidden: true, accept: ".xlsx,.xls,.csv", onchange: (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const [cls, arm] = cur.key.split("|"); importScores({ file: f, roster, cls, arm, subject: cur.subject, classKey: cur.key, session, term: ui.term, weights: w, onDone: open }).catch((err) => toast(friendlyAuthError(err), "error")); } }),
+        h("button", { class: "btn", onclick: () => document.getElementById("score-import").click() }, "Import scores from file"),
         h("button", { class: "btn", onclick: () => printNodes(Object.keys(c.students).sort((a, b) => c.students[a].n.localeCompare(c.students[b].n)).map((id) => subjectReport(c, id, s, w, grades, session))) }, "Print all reports")),
       h("p", { class: "hint" }, "To delete this sheet's scores, ask your school admin.")));
   }
