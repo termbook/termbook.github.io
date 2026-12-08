@@ -36,7 +36,7 @@ export function formDialog(title, build, wide = false) {
   d.addEventListener("close", () => d.remove());
   document.body.append(d); d.showModal(); return d;
 }
-export const field = (label, input, hint) => { const id = input.focusId || input.id || (input.id = "f" + Math.random().toString(36).slice(2, 8)); return h("div", { class: "field" }, h("label", { for: id }, label), input, hint ? h("p", { class: "hint" }, hint) : null); };
+export const field = (label, input, hint, opts = {}) => { const id = input.focusId || input.id || (input.id = "f" + Math.random().toString(36).slice(2, 8)); return h("div", { class: "field" }, h("label", { for: id }, label, opts.required ? h("span", { class: "req", "aria-hidden": "true" }, " *") : null, opts.optional ? h("span", { class: "opt" }, " (optional)") : null), input, hint ? h("p", { class: "hint" }, hint) : null); };
 export const empty = (title, text, action) => h("div", { class: "empty" }, h("h2", {}, title), h("p", {}, text), action || null);
 export const skeleton = (n = 4) => h("div", { class: "skel", "aria-busy": "true", "aria-label": "Loading" }, h("div", { class: "skel-kpis" }, Array.from({ length: Math.min(4, n) }, () => h("div", { class: "skeleton skel-kpi" }))), Array.from({ length: n }, () => h("div", { class: "skeleton skel-row" })));
 export function downloadCsv(name, rows) {

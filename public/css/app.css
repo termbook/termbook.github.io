@@ -492,3 +492,4 @@ h2.inline{display:inline;margin:0 0 0 var(--space-3)}
 @media print{#print-area .rc{width:194mm;min-width:0;break-after:page;page-break-after:always;margin:0}#print-area .rc:last-child{break-after:auto;page-break-after:auto}.rc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .datesel{display:grid;grid-template-columns:4.5rem minmax(7rem,1fr) 5.5rem;gap:var(--space-2)}.datesel select{min-width:0;padding-inline:var(--space-2)}
 @media (max-width:420px){.datesel{grid-template-columns:4rem 1fr 5rem}}
+.field .req{color:var(--error);font-weight:700}.field .opt{color:var(--text-faint);font-weight:500;font-size:.85em}

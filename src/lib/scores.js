@@ -43,6 +43,15 @@ export function termStats(c, term, w) {
 export const ord = (n) => n + (["th", "st", "nd", "rd"][(n % 100 > 10 && n % 100 < 14) ? 0 : Math.min(n % 10, 4) % 4] || "th");
 
 /** Grade from a total, using the school's boundaries (highest first). */
+/** The mark from which a subject counts as passed: the start of the lowest passing grade. Marks below it are a fail. */
+export const passMarkOf = (grades = DEFAULT_GRADES) => { const g = [...grades].sort((a, b) => b.min - a.min); return g.length > 1 ? g[g.length - 2].min : 0; };
+/** Sets the pass mark by moving the start of the lowest passing grade, so the grade table and the pass mark never disagree. */
+export function withPassMark(grades, mark) {
+  const g = [...grades].sort((a, b) => b.min - a.min); if (g.length < 2) return g;
+  const fail = g[g.length - 1]; const pass = g.slice(0, -1); const above = pass.filter((b) => b.min >= mark), below = pass.filter((b) => b.min < mark);
+  if (below.length) return [...above, { ...below[0], min: mark }, fail];
+  above[above.length - 1] = { ...above[above.length - 1], min: mark }; return [...above, fail];
+}
 export const grade = (t, bounds = DEFAULT_GRADES) => (bounds.find((b) => t >= b.min) || bounds[bounds.length - 1]).g;
 
 /** Rows for the Excel file, laid out like the paper scoresheet. */

@@ -1,5 +1,5 @@
 import { armsOf } from "./structure.js";
-import { fieldForHeader, fieldByKey, optionMatch, TEMPLATE_HEADERS } from "./studentFields.js";
+import { fieldForHeader, fieldByKey, optionMatch, cleanNin, guardianFrom, guardianChoice, TEMPLATE_HEADERS } from "./studentFields.js";
 /** Student rules: class order, promotion, status, duplicates and codes. Pure functions, covered by tests. */
 export const CLASS_ORDER = ["JSS1", "JSS2", "JSS3", "SS1", "SS2", "SS3"];
 export const STATUS = { active: "Active", pending: "Pending", left: "No longer in school", graduated: "Graduated" };
@@ -69,7 +69,8 @@ function cleanField(f, raw) {
   const t = String(raw ?? "").trim(); if (!t) return { v: "", bad: false };
   if (f.type === "tel") { const v = toPhone(t); return { v, bad: !v }; }
   if (f.type === "date") { const v = toIsoDate(t); return { v, bad: !v }; }
-  if (f.type === "select") { const v = optionMatch(f, t); return { v, bad: !v }; }
+  if (f.type === "select") { const v = f.key === "relationship" ? guardianChoice(t) : optionMatch(f, t); return { v, bad: !v }; }
+  if (f.type === "nin") { const v = cleanNin(t); return { v, bad: !v }; }
   if (f.type === "email") { const ok = /^\S+@\S+\.\S+$/.test(t); return { v: ok ? t : "", bad: !ok }; }
   return { v: t, bad: false };
 }
@@ -97,10 +98,11 @@ export function parseStudentTable(table) {
       const gl = g("gender").toLowerCase(); const rep = g("repeater").toLowerCase();
       const extra = {}; const badFields = [];
       for (const [key, idx] of Object.entries(fmap)) { const f = fieldByKey(key); const r = cleanField(f, cells[idx]); if (r.v) extra[key] = r.v; if (r.bad) badFields.push(f.label); }
+      if (extra.relationship) { const gc = guardianFrom(guardianChoice(extra.relationship), extra); if (gc) for (const [k, v] of Object.entries(gc)) if (v && !extra[k]) extra[k] = v; }
       const dobRaw = g("dob");
       out.push({ name, gender: gl.startsWith("m") ? "M" : gl.startsWith("f") ? "F" : "", admissionNo: g("admissionNo"), repeater: ["r", "yes", "y", "repeater", "true"].includes(rep),
         class: g("class").toUpperCase().replace(/\s+/g, ""), arm: g("arm").trim(), dob: toIsoDate(dobRaw), dobBad: Boolean(dobRaw) && !toIsoDate(dobRaw),
-        extra, badFields, parentName: extra.parentName || "", address: extra.address || "", phone: extra.phone || "", phoneBad: badFields.includes("Parent/guardian phone") });
+        extra, badFields, parentName: extra.parentName || "", address: extra.address || "", phone: extra.phone || "", phoneBad: badFields.includes("Primary guardian phone") });
       continue;
     }
     const name = (cells[0] || "").replace(/^\d+[.)]\s*/, ""); if (!name) continue;

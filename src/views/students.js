@@ -3,12 +3,11 @@ import { state, roleOf, effectiveSchoolId } from "../lib/store.js";
 import { watchStudents, addStudent, addStudents, updateStudent, bulkStudentAction, loadPrivate, issueAccessCode, revokeAccess, loadAccessCode, studentIdFor } from "../lib/data.js";
 import { STATUS, LEFT_REASONS, classKey, promotionTarget, findDuplicates, filterStudents, parseStudentRows, parseStudentTable, readStudentFile, TEMPLATE_HEADERS, makeAdmissionNo, makeAccessCode, normName } from "../lib/students.js";
 import { input, select, classPicker, allArms, classLabel, friendlyAuthError, loadNg } from "./common.js";
-import { FIELDS, fieldByKey, splitExtra } from "../lib/studentFields.js";
+import { FIELDS, fieldByKey, splitExtra, cleanNin, guardianFrom, guardianChoice } from "../lib/studentFields.js";
 import { armsOf } from "../lib/structure.js";
 import { goToProgress } from "./progress.js";
 import { showDate, validPhone } from "../lib/dates.js";
 import { dateSelect } from "../lib/datepick.js";
-import { autoParent } from "../lib/attendance.js";
 
 const PAGE = 50;
 let unsub = null;
@@ -116,13 +115,20 @@ export function studentsView(host) {
       else if (f.type === "state") el = select([["", "Choose state"]], "", { id, onchange: () => fillLga("") });
       else if (f.type === "lga") el = select([["", "Choose state first"]], "", { id });
       else if (f.type === "date") el = dateSelect({ id, label: f.label, from: new Date().getFullYear() - 12, to: new Date().getFullYear() + 1 });
-      else el = input({ id, type: f.type === "tel" ? "tel" : f.type === "email" ? "email" : "text", placeholder: f.type === "tel" ? "08031234567" : "", inputmode: f.type === "tel" ? "tel" : null });
+      else el = input({ id, type: f.type === "tel" ? "tel" : f.type === "email" ? "email" : "text", placeholder: f.type === "tel" ? "08031234567" : f.type === "nin" ? "11 digits" : "", inputmode: f.type === "tel" ? "tel" : f.type === "nin" ? "numeric" : null, maxlength: f.type === "nin" ? 11 : null, autocomplete: f.type === "nin" ? "off" : null });
       inputs[f.key] = track(el);
     }
     loadNg().then((list) => { ng = list; stateSel().replaceChildren(...[["", "Choose state"], ...ng.map((x) => [x.name, x.name])].map(([v2, t]) => h("option", { value: v2, selected: v2 === stateSel().dataset.v }, t))); fillLga(lgaSel().dataset.v || ""); });
+    // Primary guardian: Father, Mother or Both parents copy their details across (and follow later edits); Someone else is typed in.
+    const GKEYS = ["parentName", "phone", "email"], FKEYS = ["fatherName", "fatherPhone", "fatherEmail", "motherName", "motherPhone", "motherEmail"];
+    const syncGuardian = () => {
+      const g = guardianFrom(inputs.relationship.value, Object.fromEntries(FKEYS.map((k) => [k, inputs[k].value.trim()])));
+      for (const k of GKEYS) { inputs[k].readOnly = Boolean(g); if (g) inputs[k].value = g[k]; }
+    };
+    inputs.relationship.addEventListener("change", syncGuardian); for (const k of FKEYS) inputs[k].addEventListener("input", syncGuardian);
     const setVal = (key, val) => { const el = inputs[key]; if (!el) return; const f = fieldByKey(key); const v2 = val || ""; if (key === "category" && v2 && ![...el.options].some((o) => o.value === v2)) el.append(h("option", { value: v2 }, v2)); el.value = v2; if (f.type === "state" || f.type === "lga") el.dataset.v = v2; };
     if (s) { setVal("admissionDate", s.admissionDate); setVal("parentName", s.parentName); }
-    if (s && showPrivate) loadPrivate(s.id).then((p) => { for (const f of FIELDS) if (f.store === "private") setVal(f.key, p[f.key]); if (p.religion) { relOn.checked = true; rel.hidden = false; rel.value = p.religion; } if (ng.length) { stateSel().value = p.stateOfOrigin || ""; fillLga(p.lgaOfOrigin || ""); } });
+    if (s && showPrivate) loadPrivate(s.id).then((p) => { for (const f of FIELDS) if (f.store === "private") setVal(f.key, f.key === "relationship" ? guardianChoice(p[f.key]) : p[f.key]); syncGuardian(); if (p.religion) { relOn.checked = true; rel.hidden = false; rel.value = p.religion; } if (ng.length) { stateSel().value = p.stateOfOrigin || ""; fillLga(p.lgaOfOrigin || ""); } });
     if (isNew) setVal("nationality", "Nigerian");
     const out = h("p", { class: "form-msg", role: "alert", hidden: true }); const codeBox = h("div", {});
     if (s && isAdmin) renderCode();
@@ -137,8 +143,7 @@ export function studentsView(host) {
     const sect = (key, title, hint, priv) => {
       const fs = FIELDS.filter((f) => f.group === key);
       return h("fieldset", { class: `sect${priv ? " sect-private" : ""}` }, h("legend", {}, title), hint ? h("p", { class: "hint" }, hint) : null,
-        h("div", { class: "form-grid" }, fs.map((f) => { const wrap = field(f.label, inputs[f.key]); if (f.type === "textarea") wrap.classList.add("full"); return wrap; }),
-          key === "contact" ? h("div", { class: "field" }, h("label", { for: "ap" }, "Fill the name from the student's surname"), h("button", { id: "ap", class: "btn btn-sm", type: "button", onclick: () => (inputs.parentName.value = autoParent(name.value)) }, "Auto-fill")) : null));
+        h("div", { class: "form-grid" }, fs.map((f) => { const wrap = field(f.label, inputs[f.key]); if (f.type === "textarea") wrap.classList.add("full"); return wrap; })));
     };
     formDialog(isNew ? "Add student" : s.name, (close) => h("form", { novalidate: true, onsubmit: async (e) => {
       e.preventDefault(); out.hidden = true; const nm = normName(name.value); const key = addKeys || cp.value;
@@ -150,6 +155,7 @@ export function studentsView(host) {
       for (const f of FIELDS) {
         const raw = String(inputs[f.key].value || "").trim(); let val = raw;
         if (raw && f.type === "tel") { if (!validPhone(raw)) return fail(`${f.label}: enter a valid Nigerian phone number.`); val = raw.replace(/[\s-]/g, ""); }
+        if (raw && f.type === "nin") { val = cleanNin(raw); if (!val) return fail(`${f.label}: a NIN has 11 digits.`); }
         if (raw && f.type === "email" && !/^\S+@\S+\.\S+$/.test(raw)) return fail(`${f.label}: enter a valid email address.`);
         if (f.type === "date" && inputs[f.key].partial) return fail(`${f.label}: choose the day, month and year, or clear all three.`);
         if (f.store === "student") stuExtra[f.key] = val; else if (showPrivate) priv[f.key] = val;
@@ -179,7 +185,7 @@ export function studentsView(host) {
           FIELDS.filter((f) => f.group === "student").map((f) => { if (f.store === "private" && !showPrivate) return null; const w = field(f.label, inputs[f.key]); if (f.type === "textarea") w.classList.add("full"); return w; }),
           h("div", { class: "field" }, h("label", { class: "chk" }, rep, "Repeater"))),
           showPrivate ? h("div", {}, h("label", { class: "chk" }, relOn, "Record religion (optional, sensitive)"), rel) : null)),
-      showPrivate ? [sect("contact", "Parent or guardian (main contact)", "Visible to the school admin and this class's teacher only.", true), sect("family", "Father and mother (optional)", null, true), sect("emergency", "Emergency contact", "Someone to call if the parent cannot be reached.", true),
+      showPrivate ? [sect("family", "Father and mother", "Optional. Enter what the family has given the school.", true), sect("contact", "Primary guardian (main contact)", "Choose Father, Mother or Both parents to copy their details, or Someone else to type new details.", true), sect("emergency", "Emergency contact", "Someone to call if the parent cannot be reached.", true),
         sect("health", "Health (private)", "Optional. Health information is sensitive: only the school admin and this class's teacher can see it. Enter only what the family has told the school.", true), sect("other", "Other", null, true)] : null,
       out, isAdmin && s ? codeBox : null,
       h("div", { class: "dlg-actions sticky" }, h("button", { class: "btn", type: "button", onclick: () => close("no") }, "Cancel"), save)), true);
@@ -204,7 +210,10 @@ export function studentsView(host) {
       mount(info, h("p", {}, h("strong", {}, `${name}: ${r.length} student${r.length === 1 ? "" : "s"} found`), withDetails ? ` · ${withDetails} with family, health or other details` : ""), problems.length ? h("ul", {}, problems.map((x) => h("li", {}, x))) : h("p", { class: "muted" }, "Everything in the file was read correctly."),
         h("button", { class: "btn btn-sm", type: "button", onclick: () => { fileRows = null; file.value = ""; info.hidden = true; } }, "Remove file")); info.hidden = false;
     }
-    const validKey = (c, a) => structure.classes.some((x) => x.name === c && armsOf(x).includes(a || "")) ? classKey(c, a || "") : "";
+    const validKey = (c, a) => {
+      const cl = structure.classes.find((x) => x.name.toUpperCase().replace(/\s+/g, "") === c); if (!cl) return "";
+      const arm = armsOf(cl).find((x) => String(x).toUpperCase() === String(a || "").toUpperCase()); return arm === undefined ? "" : classKey(cl.name, arm);
+    };
     formDialog("Add many students", (close) => h("form", { novalidate: true, onsubmit: async (e) => {
       e.preventDefault(); out.hidden = true; const rows = rowsNow(); if (!rows.length) return fail("Choose a file or type at least one name.");
       const dlg = addKeys || cp.value; const taken = new Set(all.map((x) => x.admissionNo)); const list = [], skipped = [], wrongClass = [];
@@ -218,7 +227,9 @@ export function studentsView(host) {
       }
       if (!list.length) return fail(wrongClass.length ? "No students could be placed. Choose a class and arm, or check the Class and Arm columns." : "Nothing to add.");
       const notes = [skipped.length && `${skipped.length} skipped because the admission number already exists.`, wrongClass.length && `${wrongClass.length} skipped because their class or arm ${addKeys ? "is not your class" : "is missing or not in your school's list"}.`, !isAdmin && "They will wait for the admin to confirm."].filter(Boolean).join(" ");
-      if (!await confirmDialog({ title: `Add ${list.length} student(s)?`, body: notes || "Check the list, then confirm.", confirmLabel: "Add" })) return;
+      const perClass = {}; for (const x of list) { const k = classLabel(classKey(x.class, x.arm)); perClass[k] = (perClass[k] || 0) + 1; }
+      const where = Object.entries(perClass).map(([k, n]) => `${k}: ${n}`).join(", ");
+      if (!await confirmDialog({ title: `Add ${list.length} student(s)?`, body: `${where}. ${notes}`.trim(), confirmLabel: "Add" })) return;
       try { await addStudents(list); toast(`${list.length} students added`); close("ok"); } catch (err) { fail(friendlyAuthError(err)); }
     } }, h("p", { class: "muted" }, "Choose the filled students file (CSV or Excel). It is read exactly as saved: every column of the template is picked up by its heading, including family, emergency contact, health and other details. Columns you leave out are simply skipped."),
       h("p", {}, h("button", { class: "btn btn-sm", type: "button", onclick: () => downloadCsv("students-template.csv", [TEMPLATE_HEADERS]) }, "Download the blank template")),

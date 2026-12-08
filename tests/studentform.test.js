@@ -16,7 +16,7 @@ it("shows every section, and saves family, health and other details", async () =
   [...host.querySelectorAll("button")].find((b) => b.textContent === "Add student").click();
   const dlg = document.querySelector("dialog");
   const legends = [...dlg.querySelectorAll("legend")].map((l) => l.textContent);
-  expect(legends).toEqual(["Student details", "Parent or guardian (main contact)", "Father and mother (optional)", "Emergency contact", "Health (private)", "Other"]);
+  expect(legends).toEqual(["Student details", "Father and mother", "Primary guardian (main contact)", "Emergency contact", "Health (private)", "Other"]);
   const set = (id, v) => { const el = dlg.querySelector("#" + id); el.value = v; el.dispatchEvent(new Event("change")); };
   set("n", "Ade Bola");
   const picker = [...dlg.querySelectorAll("select")].find((s) => [...s.options].some((o) => o.value === "SS1|A")); picker.value = "SS1|A";
