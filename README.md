@@ -23,7 +23,9 @@ Termbook gives each school a daily AM/PM attendance register and per-subject sco
 - Score sheets with continuous assessment, exam, bonus marks, grades, positions, annual totals and Excel export.
 - Printable student report cards in the Oyo State layout, with conduct ratings, comments and attendance, published to parents only when the school releases the term.
 - School setup: classes, arms, subjects, session and term, score weights and grade boundaries.
-- Student management for admins: full list, promote, move, tag as no longer in school, soft-delete and restore, and bulk import from a downloadable CSV or Excel template.
+- Student management for admins: full list, promote, move, tag as no longer in school, soft-delete and restore, and bulk import from a downloadable CSV or Excel template (one file can hold every class and arm, and each student is placed by the Class and Arm columns).
+- Full student record: student details (phone, email, NIN), father's and mother's details, and a primary guardian chosen from father, mother, both parents or someone else.
+- Score import for teachers: fill the class score sheet from an Excel or CSV file after a preview.
 - Teacher registration with admin approval and role assignment.
 - Parent access by admission number and a revocable code.
 - Progress tracking with charts for each student and for a whole class or subject, for class teachers, subject teachers, admins, the owner and, for their own child, parents.

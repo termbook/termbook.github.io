@@ -36,3 +36,12 @@ Choose the term to see every student's report card.
 - Conduct templates: Excellent (all 5), Very good (mostly 4 with some 5), Good (all 4), Average (all 3), Needs improvement (all 2).
 - **View card** shows the card as it will print. **Print / save as PDF** uses your browser's print window. **Print all report cards** prints the whole class, one page each.
 The principal's comment is added by the school admin.
+
+## Importing scores from a file
+
+1. Open Scores, choose the class and subject, and pick the term.
+2. Press **Import scores from file** and choose an Excel or CSV file.
+3. The first row must have these headings: `Name`, optionally `Class` and `Arm`, and `1st Test`, `2nd Test`, `3rd Test` (or `Open day`), `Exam`.
+4. Read the preview. It lists students that were not found and scores that are not allowed (above the maximum). Press **Import and replace** to save.
+
+Blank cells change nothing. Write `0` for a real zero. Names are matched by spelling, in any word order, so correct a name in Students first if it differs.

@@ -34,8 +34,12 @@ export function studentPanel({ name, cardsByTerm, attendance, notes = [], mode =
     const lbl = (a) => TERM_LABELS.map((t, i) => (a[i] !== null ? t : t));
     mount(host,
       terms.length > 1 ? termTabs(terms, ui.term, (t) => { ui.term = t; draw(); }) : null,
-      h("div", { class: "kpis" }, kpi("Overall", `${card.totals.percent}%`, card.totals.classPercent ? `Class average ${card.totals.classPercent}% · ${best ? "above" : "below"} average` : null), kpi("Class position", card.counts.position ? `${ord(card.counts.position)} of ${card.counts.classSize}` : "–", "by total percentage"),
-        kpi("Attendance", att === null ? "–" : `${att}%`, wk.opened ? `${wk.present} of ${wk.opened} marks` : card.attendance?.opened ? `${card.attendance.present} of ${card.attendance.opened} marks` : "not recorded"), kpi("Conduct", card.affective.total ? `${card.affective.obtained}/${card.affective.total}` : "–", card.psychomotor.total ? `Skills ${card.psychomotor.obtained}/${card.psychomotor.total}` : null)),
+      h("div", { class: "prog-hero" },
+        h("div", { class: "hero-card" }, h("div", { class: "hero-top" }, h("span", { class: "avatar", "aria-hidden": "true" }, (name || "?").trim().charAt(0).toUpperCase()), h("div", {}, h("strong", {}, name), h("small", {}, `${LBL[ui.term]}${card.class ? ` · ${classLabel(card.classKey || card.class)}` : ""}`))),
+          h("div", { class: "hero-big" }, h("b", {}, `${card.totals.percent}%`), h("span", {}, "overall this term")),
+          h("div", { class: "hero-meta" }, card.counts.position ? h("span", {}, `${ord(card.counts.position)} of ${card.counts.classSize}`) : null, card.totals.classPercent ? h("span", {}, `${best ? "Above" : "Below"} class average (${card.totals.classPercent}%)`) : null)),
+        h("div", { class: "kpis hero-kpis" }, kpi("Overall", `${card.totals.percent}%`, card.totals.classPercent ? `Class average ${card.totals.classPercent}% · ${best ? "above" : "below"} average` : null), kpi("Class position", card.counts.position ? `${ord(card.counts.position)} of ${card.counts.classSize}` : "–", "by total percentage"),
+        kpi("Attendance", att === null ? "–" : `${att}%`, wk.opened ? `${wk.present} of ${wk.opened} marks` : card.attendance?.opened ? `${card.attendance.present} of ${card.attendance.opened} marks` : "not recorded"), kpi("Conduct", card.affective.total ? `${card.affective.obtained}/${card.affective.total}` : "–", card.psychomotor.total ? `Skills ${card.psychomotor.obtained}/${card.psychomotor.total}` : null))),
       h("div", { class: "charts" },
         lineChart({ title: "Overall percentage by term", labels: lbl(o.student), series: [{ name: name, values: o.student, cls: 0 }, ...(o.klass.some((v) => v !== null) ? [{ name: "Class average", values: o.klass, cls: 6 }] : [])], unit: "%", summary: `Latest ${card.totals.percent} percent.` }),
         lineChart({ title: "Class position by term (1 is best)", labels: TERM_LABELS, series: [{ name: "Position", values: o.position, cls: 2 }], yMin: 1, yMax: Math.max(5, ...o.size.filter(Boolean)), reverse: true, summary: `Position ${card.counts.position}.` }),
@@ -92,7 +96,7 @@ function classDashboard(host, key, onStudent) {
       h("h2", {}, "Students"),
       c.atRisk.length ? h("div", { class: "banner banner-warn" }, `Needs attention: ${c.atRisk.map((x) => x.name).join(", ")}`) : null,
       h("div", { class: "table-wrap stack-table" }, h("table", {}, h("thead", {}, h("tr", {}, ["Pos.", "Student", "%", "Trend", "Terms", ""].map((x) => h("th", { scope: "col" }, x)))),
-        h("tbody", {}, c.students.map((x) => h("tr", {}, h("td", {}, String(x.position)), h("th", { scope: "row" }, x.name, x.atRisk ? h("span", { class: "tag tag-err" }, "Attention") : null), h("td", {}, `${x.percent}%`), h("td", {}, arrow(x.trend)), h("td", {}, sparkline(x.pct)), h("td", {}, h("button", { class: "btn btn-sm", onclick: () => onStudent(x.id, byTerm) }, "Open")))))))); 
+        h("tbody", {}, c.students.map((x) => h("tr", {}, h("td", {}, h("span", { class: `rank${x.position <= 3 ? ` r${x.position}` : ""}` }, String(x.position))), h("th", { scope: "row" }, x.name, x.atRisk ? h("span", { class: "tag tag-err" }, "Attention") : null), h("td", {}, `${x.percent}%`), h("td", {}, arrow(x.trend)), h("td", {}, sparkline(x.pct)), h("td", {}, h("button", { class: "btn btn-sm", onclick: () => onStudent(x.id, byTerm) }, "Open")))))))); 
   }).catch((e) => mount(host, empty("Cannot load progress", friendlyAuthError(e))));
 }
 
@@ -109,7 +113,7 @@ function subjectDashboard(host, subject, key, onStudent) {
         barChart({ title: `Score spread, ${LBL[g.latest]}`, items: g.histogram, max: Math.max(5, ...g.histogram.map((x) => x.value)), valueName: "Students" })),
       h("h2", {}, "Students"),
       h("div", { class: "table-wrap stack-table" }, h("table", {}, h("thead", {}, h("tr", {}, ["Pos.", "Student", "Latest", "Trend", "Terms", ""].map((x) => h("th", { scope: "col" }, x)))),
-        h("tbody", {}, g.students.map((x) => h("tr", {}, h("td", {}, String(x.position)), h("th", { scope: "row" }, x.name, x.atRisk ? h("span", { class: "tag tag-err" }, "Attention") : null), h("td", {}, String(x.latest)), h("td", {}, arrow(x.trend)), h("td", {}, sparkline(x.totals)), h("td", {}, h("button", { class: "btn btn-sm", onclick: () => onStudent(x.id, { g, model, roster }) }, "Open"))))))));
+        h("tbody", {}, g.students.map((x) => h("tr", {}, h("td", {}, h("span", { class: `rank${x.position <= 3 ? ` r${x.position}` : ""}` }, String(x.position))), h("th", { scope: "row" }, x.name, x.atRisk ? h("span", { class: "tag tag-err" }, "Attention") : null), h("td", {}, String(x.latest)), h("td", {}, arrow(x.trend)), h("td", {}, sparkline(x.totals)), h("td", {}, h("button", { class: "btn btn-sm", onclick: () => onStudent(x.id, { g, model, roster }) }, "Open"))))))));
   }).catch((e) => mount(host, empty("Cannot load progress", friendlyAuthError(e))));
 }
 
