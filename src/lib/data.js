@@ -75,6 +75,9 @@ export async function loadAudit(schoolId, n = 100) {
 export async function nationalHolidays() { try { const s = await getDoc(ref("config/holidays")); return s.exists() ? s.data().list || [] : []; } catch { return []; } }
 export async function saveNationalHolidays(list) { await setDoc(ref("config/holidays"), { list }); await audit("national_holidays", "config/holidays", { count: list.length }); }
 
+/** Firestore lets the security rules look up at most 20 other documents per batch, and these writes check each student's record, so they are saved 15 at a time. */
+const RULE_BATCH = 15;
+
 // ---- school settings ----
 /**
  * Sign-up pages read a public copy of the class list (classes, arms, subjects). If that copy falls behind the school's own record,
@@ -248,9 +251,9 @@ export async function allSheets(session) { const s = await getDocs(query(col(sp(
 // ---- reports ----
 export async function publishTerm(session, term, reports, published = true) {
   const tid = termId(session, term);
-  for (let i = 0; i < reports.length; i += 200) {
+  for (let i = 0; i < reports.length; i += RULE_BATCH) {
     const b = writeBatch(db);
-    reports.slice(i, i + 200).forEach((r) => b.set(ref(sp(`reports/${tid}_${r.studentId}`)), { ...r, termId: tid, schoolId: effectiveSchoolId() }));
+    reports.slice(i, i + RULE_BATCH).forEach((r) => b.set(ref(sp(`reports/${tid}_${r.studentId}`)), { ...r, termId: tid, schoolId: effectiveSchoolId() }));
     await b.commit();
   }
   await setDoc(ref(sp(`terms/${tid}`)), { session, term, published, publishedAt: serverTimestamp() }, { merge: true });
@@ -280,9 +283,9 @@ export async function publicSchoolBranding(schoolId) { try { const s = await get
 /** Writes conduct ratings and comments for many students at once. items: [{ student, patch }]. */
 export async function saveRemarksBulk(session, term, items) {
   const tid = termId(session, term);
-  for (let i = 0; i < items.length; i += 100) {
+  for (let i = 0; i < items.length; i += RULE_BATCH) {
     const b = writeBatch(db);
-    for (const { student, patch } of items.slice(i, i + 100)) b.set(ref(sp(`remarks/${tid}_${student.id}`)), { studentId: student.id, classKey: student.classKey, termId: tid, session, term, ...patch, updatedAt: serverTimestamp(), updatedBy: auth.currentUser.uid }, { merge: true });
+    for (const { student, patch } of items.slice(i, i + RULE_BATCH)) b.set(ref(sp(`remarks/${tid}_${student.id}`)), { studentId: student.id, classKey: student.classKey, termId: tid, session, term, ...patch, updatedAt: serverTimestamp(), updatedBy: auth.currentUser.uid }, { merge: true });
     await b.commit();
   }
   await audit("report_remarks_bulk", sp("remarks"), { term: tid, students: items.length });
@@ -293,9 +296,9 @@ export const attRecId = (session, studentId) => `${session.replace("/", "-")}_${
 export const marksMask = (m) => (m && m.morning ? 1 : 0) | (m && m.afternoon ? 2 : 0);
 /** Keeps each changed student's own attendance record in step with the class register. changes: [{ student, mask }] */
 export async function syncStudentAttendance({ session, term, key, date, changes, openDays }) {
-  for (let i = 0; i < changes.length; i += 100) {
+  for (let i = 0; i < changes.length; i += RULE_BATCH) {
     const b = writeBatch(db);
-    for (const { studentId, mask } of changes.slice(i, i + 100)) b.set(ref(sp(`studentAttendance/${attRecId(session, studentId)}`)), { studentId, classKey: key, session, d: { [date]: mask ? mask : deleteField() }, od: { [term]: openDays }, updatedAt: serverTimestamp() }, { merge: true });
+    for (const { studentId, mask } of changes.slice(i, i + RULE_BATCH)) b.set(ref(sp(`studentAttendance/${attRecId(session, studentId)}`)), { studentId, classKey: key, session, d: { [date]: mask ? mask : deleteField() }, od: { [term]: openDays }, updatedAt: serverTimestamp() }, { merge: true });
     await b.commit();
   }
 }
@@ -312,9 +315,9 @@ export async function rebuildStudentAttendance(session, students, termDays) {
   const snap = await getDocs(query(col(sp("attendance")), where("session", "==", session)));
   const per = {}; snap.docs.forEach((x) => { const r = x.data(); Object.entries(r.marks || {}).forEach(([sid, m]) => { const mask = marksMask(m); if (mask) ((per[sid] ||= {})[r.date] = mask); }); });
   const list = students.filter((s) => !s.deleted); let n = 0;
-  for (let i = 0; i < list.length; i += 100) {
+  for (let i = 0; i < list.length; i += RULE_BATCH) {
     const b = writeBatch(db);
-    for (const s of list.slice(i, i + 100)) { b.set(ref(sp(`studentAttendance/${attRecId(session, s.id)}`)), { studentId: s.id, classKey: s.classKey, session, d: per[s.id] || {}, od: termDays, updatedAt: serverTimestamp() }); n++; }
+    for (const s of list.slice(i, i + RULE_BATCH)) { b.set(ref(sp(`studentAttendance/${attRecId(session, s.id)}`)), { studentId: s.id, classKey: s.classKey, session, d: per[s.id] || {}, od: termDays, updatedAt: serverTimestamp() }); n++; }
     await b.commit();
   }
   await audit("attendance_rebuilt", sp("studentAttendance"), { students: n }); return n;
