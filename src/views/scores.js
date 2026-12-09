@@ -10,13 +10,13 @@ import { goToProgress } from "./progress.js";
 import { importScores } from "./scoreImport.js";
 
 let unsub = null; export const stopScores = () => { unsub?.(); unsub = null; };
-const FIELDS = [["a", "1st CA", "a"], ["b", "2nd CA", "b"], ["c", "Open day", "c"], ["e", "Exam", "e"]]; const BONUS = [["at", "Attendance"], ["tb", "Textbook"], ["nb", "Notebook"]];
+const FIELDS = [["a", "1st CA", "a"], ["b", "2nd CA", "b"], ["c", "3rd CA", "c"], ["e", "Exam", "e"]];
 
 /** Printable report for one student in one subject. Shared by the Report links and "Print all reports". */
 export function subjectReport(c, sid, school, w, grades, session) {
   const name = c.students[sid].n; const an = annual(c, sid, w);
   return h("article", { class: "report" }, h("h2", {}, school.name), h("p", {}, `${c.subject} · ${c.cls} · ${session}`), h("h3", {}, name),
-    h("table", {}, h("thead", {}, h("tr", {}, ["Term", "1st CA", "2nd CA", "Open day", "Exam", "Total", "Grade", "Position"].map((x) => h("th", {}, x)))),
+    h("table", {}, h("thead", {}, h("tr", {}, ["Term", "1st CA", "2nd CA", "3rd CA", "Exam", "Total", "Grade", "Position"].map((x) => h("th", {}, x)))),
       h("tbody", {}, ["1", "2", "3"].map((t) => { const x = an.t[t]; const p = rankOf(c, t, sid, w); return h("tr", {}, h("th", {}, LBL[t]), x ? [x.a, x.b, x.c, x.ex, x.t, grade(x.t, grades), p ? `${ord(p.p)} of ${p.n}` : ""].map((v) => h("td", {}, v)) : h("td", { colspan: 7, class: "muted" }, "Not scored")); }))),
     h("p", {}, an.n ? `Annual total ${an.sum} · Average ${an.avg}` : "No scores yet."));
 }
@@ -42,7 +42,7 @@ export async function scoresView(host) {
   }
   const tabs = h("div", { class: "subtabs", role: "tablist" }, [["scores", "Scores"], ["results", "Results"], ["students", "Students"], ["class", "Class"]].map(([id, l]) => h("button", { class: "tabbtn", role: "tab", "aria-selected": String(ui.tab === id), onclick: () => { ui.tab = id; tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.textContent === l))); draw(); } }, l)));
   drawPickers(); mount(host, pickers, tabs, body);
-  const model = () => ({ ...toSheetModel(sheet || { subject: cur.subject, scores: {} }, roster), cls: classLabel(cur.key), teacher: sheet?.teacher || state.profile?.name || "", bonus: sheet?.bonus !== false });
+  const model = () => ({ ...toSheetModel(sheet || { subject: cur.subject, scores: {} }, roster), cls: classLabel(cur.key), teacher: sheet?.teacher || state.profile?.name || "", bonus: false });
   async function open() {
     mount(body, skeleton(5)); roster = null; unsub?.(); sheet = await loadSheet(session, cur.subject, cur.key).catch(() => null);
     unsub = watchStudents((l) => { roster = (l || []).filter((x) => x.classKey === cur.key && isEnrolled(x)); draw(); });
@@ -51,7 +51,7 @@ export async function scoresView(host) {
     if (!roster) return; if (!roster.length) return mount(body, empty("No students in this class", "Students appear here once they are active in this class and arm."));
     if (ui.tab === "scores") return scoresTab(); if (ui.tab === "results") return resultsTab(); if (ui.tab === "students") return studentsTab(); return classTab();
   }
-  const COLS = [["a", "1st CA"], ["b", "2nd CA"], ["c", "Open day"], ["e", "Exam"], ["at", "Attendance"], ["tb", "Textbook"], ["nb", "Notebook"]];
+  const COLS = [["a", "1st CA"], ["b", "2nd CA"], ["c", "3rd CA"], ["e", "Exam"]];
   const gcls = (g) => `g-${String(g).replace(/[^A-Za-z]/g, "").slice(0, 1).toUpperCase()}`;
   const termTabs = (after) => h("div", { class: "term-tabs", role: "tablist", "aria-label": "Term" }, [1, 2, 3].map((t2) => h("button", { role: "tab", "aria-selected": String(ui.term === t2), onclick: () => { ui.term = t2; after(); } }, LBL[t2])));
   const setSaved = (t) => { saved.textContent = t; document.querySelectorAll(".sheet-saved").forEach((x) => (x.textContent = t)); };
@@ -89,9 +89,9 @@ export async function scoresView(host) {
     /** The student's score entry, opened by tapping their row: a bottom sheet on phones, a centred card on larger screens. */
     function openEditor(id) {
       const idx = order.indexOf(id); const stu = c.students[id]; const term = String(ui.term);
-      const dlg = h("dialog", { class: "sheet-dlg", "aria-label": `Scores for ${stu.n}` }); const bonusOn = model().bonus;
+      const dlg = h("dialog", { class: "sheet-dlg", "aria-label": `Scores for ${stu.n}` });
       const live = h("div", { class: "live" }); const inputs = [];
-      const refreshLive = () => { const x = calc(model(), ui.term, id, w); mount(live, h("div", { class: "live-t" }, h("span", { class: "live-l" }, "Total"), h("strong", {}, x ? String(x.t) : "–"), x ? h("span", { class: `gchip ${gcls(grade(x.t, grades))}` }, grade(x.t, grades)) : null), h("div", { class: "kpi-bar" }, h("span", { class: `kpi-fill p${Math.round(((x?.t || 0) / 100) * 20) * 5}` })), x && model().bonus && (x.ex !== (Number(sheet?.scores?.[term]?.[id]?.e) || 0)) ? h("p", { class: "hint" }, `Exam with bonus marks: ${x.ex}`) : null); };
+      const refreshLive = () => { const x = calc(model(), ui.term, id, w); mount(live, h("div", { class: "live-t" }, h("span", { class: "live-l" }, "Total"), h("strong", {}, x ? String(x.t) : "–"), x ? h("span", { class: `gchip ${gcls(grade(x.t, grades))}` }, grade(x.t, grades)) : null), h("div", { class: "kpi-bar" }, h("span", { class: `kpi-fill p${Math.round(((x?.t || 0) / 100) * 20) * 5}` }))); };
       const mk = (k, label) => { const max = w[k]; const v = sheet?.scores?.[term]?.[id]?.[k];
         const inp = h("input", { type: "number", inputmode: "decimal", min: 0, max, step: "any", value: v ?? "", "data-k": k, placeholder: "–", id: `e_${k}`, "aria-label": `${label} out of ${max}` });
         inp.addEventListener("input", () => { let val = inp.value; if (val !== "") { const n = Math.min(max, Math.max(0, +val)); if (n !== +val) { val = String(n); inp.value = val; } } const row = ((sheet ||= { subject: cur.subject, scores: {} }).scores[term] ||= {}); const r = (row[id] ||= {}); if (val === "") delete r[k]; else r[k] = +val; if (!Object.keys(r).length) delete row[id]; refreshRow(id); refreshLive(); queueSave(id, k, val); });
@@ -101,9 +101,8 @@ export async function scoresView(host) {
       const go = (d) => { const nid = order[idx + d]; if (!nid) { dlg.close(); return; } dlg.close(); openEditor(nid); };
       dlg.append(h("header", { class: "sheet-h" }, h("span", { class: "avatar", "aria-hidden": "true" }, initials(stu.n)), h("div", { class: "grow" }, h("strong", {}, stu.n), h("div", { class: "hint" }, `${cur.subject} · ${classLabel(cur.key)} · ${LBL[ui.term]} · ${idx + 1} of ${order.length}`)), h("button", { class: "btn btn-icon", type: "button", "aria-label": "Close", onclick: () => dlg.close() }, "✕")),
         h("div", { class: "sheet-b" },
-          h("fieldset", { class: "grp" }, h("legend", {}, "Continuous assessment"), h("div", { class: "trio" }, mk("a", "1st CA"), mk("b", "2nd CA"), mk("c", "Open day"))),
+          h("fieldset", { class: "grp" }, h("legend", {}, "Continuous assessment"), h("div", { class: "trio" }, mk("a", "1st CA"), mk("b", "2nd CA"), mk("c", "3rd CA"))),
           h("fieldset", { class: "grp" }, h("legend", {}, "Exam"), mk("e", "Exam")),
-          bonusOn ? h("fieldset", { class: "grp" }, h("legend", {}, "Bonus marks (added to the exam)"), h("div", { class: "trio" }, mk("at", "Attendance"), mk("tb", "Textbook"), mk("nb", "Notebook"))) : h("p", { class: "hint" }, "Bonus marks are switched off for this sheet."),
           live),
         h("footer", { class: "sheet-f" }, h("span", { class: "chip sheet-saved" }, saved.textContent), h("span", { class: "hint" }, "Saves automatically when you close this."), h("div", { class: "stack-row" }, h("button", { class: "btn", type: "button", disabled: idx <= 0, onclick: () => go(-1) }, "‹ Previous"), h("button", { class: "btn", type: "button", disabled: idx >= order.length - 1, onclick: () => go(1) }, "Next ›"), h("button", { class: "btn btn-primary", type: "button", onclick: () => dlg.close() }, "Save")),
           h("button", { class: "linkbtn", type: "button", onclick: () => { dlg.close(); goToProgress({ studentId: id, mode: "subject", subject: cur.subject, key: cur.key }); } }, "View progress")));
@@ -113,8 +112,7 @@ export async function scoresView(host) {
       h("div", { class: "kpis compact" }, h("div", { class: "kpi" }, h("div", { class: "kpi-l" }, "Scored"), h("div", {}, kScored, progress)), h("div", { class: "kpi" }, h("div", { class: "kpi-l" }, "Average"), kAvg), h("div", { class: "kpi" }, h("div", { class: "kpi-l" }, "Highest"), kHigh), h("div", { class: "kpi" }, h("div", { class: "kpi-l" }, "Lowest"), kLow)), dist,
       h("div", { class: "filters sticky-f" }, h("input", { type: "search", placeholder: "Find a student", "aria-label": "Find a student", value: ui.q, oninput: (e) => { ui.q = e.target.value; const p = e.target.selectionStart; scoresTab(); const n = body.querySelector("input[type=search]"); n.focus(); n.setSelectionRange(p, p); } }),
         h("div", { class: "seg", role: "radiogroup", "aria-label": "Show" }, seg("All", "all"), seg("Male", "M"), seg("Female", "F")),
-        h("label", { class: "chk" }, h("input", { type: "checkbox", checked: ui.todo, onchange: (e) => { ui.todo = e.target.checked; scoresTab(); } }), "Not scored yet"),
-        h("label", { class: "chk" }, h("input", { type: "checkbox", checked: c.bonus, onchange: async (e) => { (sheet ||= { subject: cur.subject, scores: {} }).bonus = e.target.checked; scoresTab(); try { await saveSheetFlag(session, cur.subject, cur.key, { bonus: e.target.checked }); } catch (err) { toast(friendlyAuthError(err), "error"); } } }), "Add bonus marks to exam")),
+        h("label", { class: "chk" }, h("input", { type: "checkbox", checked: ui.todo, onchange: (e) => { ui.todo = e.target.checked; scoresTab(); } }), "Not scored yet")),
       sections.flat().length ? sections : empty("No students to show", "Change the search or filters."));
     summary();
   }
@@ -125,15 +123,19 @@ export async function scoresView(host) {
     const unranked = list.filter((r) => !ranked.includes(r));
     let pos = 0, last = null, shown = 0; const key = (r) => (year ? r.an.avg : r.x.t);
     const medal = (n) => (n === 1 ? "🥇" : n === 2 ? "🥈" : n === 3 ? "🥉" : "");
+    const podium = [];
     const rowsEl = ranked.map((r) => { shown++; if (key(r) !== last) { pos = shown; last = key(r); }
-      const g = grade(year ? r.an.avg : r.x.t, grades);
+      const g = grade(year ? r.an.avg : r.x.t, grades); if (pos <= 3 && podium.length < 6) podium.push({ pos, r, g });
       return h("tr", { class: pos <= 3 ? "top" : "" }, h("td", { class: "posc" }, medal(pos) || ord(pos)), h("th", { scope: "row" }, r.stu.n, r.stu.r ? h("span", { class: "tag tag-warn" }, "Repeater") : null),
         year ? [1, 2, 3].map((t2) => h("td", {}, r.an.t[t2] ? r.an.t[t2].t : "–")) : [r.x.a, r.x.b, r.x.c, r.x.ex].map((v) => h("td", {}, v)),
         h("td", { class: "totc" }, year ? r.an.avg : r.x.t), h("td", {}, h("span", { class: `gchip ${gcls(g)}` }, g))); });
-    const head = year ? ["Position", "Student", "1st term", "2nd term", "3rd term", "Average", "Grade"] : ["Position", "Student", "1st CA", "2nd CA", "Open day", "Exam", "Total", "Grade"];
+    const head = year ? ["Position", "Student", "1st term", "2nd term", "3rd term", "Average", "Grade"] : ["Position", "Student", "1st CA", "2nd CA", "3rd CA", "Exam", "Total", "Grade"];
     const csv = () => downloadCsv(`${classLabel(cur.key)}_${cur.subject.replace(/\W+/g, "_")}_${year ? "year" : "term" + ui.term}.csv`, [head, ...ranked.map((r, i) => (year ? [i + 1, r.stu.n, ...[1, 2, 3].map((t2) => r.an.t[t2]?.t ?? ""), r.an.avg, grade(r.an.avg, grades)] : [i + 1, r.stu.n, r.x.a, r.x.b, r.x.c, r.x.ex, r.x.t, grade(r.x.t, grades)]))]);
     mount(body, h("div", { class: "toolbar" }, h("div", { class: "seg", role: "radiogroup", "aria-label": "View" }, h("button", { type: "button", role: "radio", "aria-checked": String(!year), onclick: () => { ui.view = "term"; resultsTab(); } }, "One term"), h("button", { type: "button", role: "radio", "aria-checked": String(year), onclick: () => { ui.view = "year"; resultsTab(); } }, "Whole year")), h("button", { class: "btn btn-sm", onclick: csv, disabled: !ranked.length }, "Export CSV")),
       year ? null : termTabs(resultsTab),
+      podium.length ? h("div", { class: "podium", role: "list", "aria-label": "Top of the class" }, podium.map(({ pos, r, g }) => h("div", { class: `pod p${pos}`, role: "listitem" },
+        h("span", { class: "pod-medal", "aria-hidden": "true" }, medal(pos)), h("strong", { class: "pod-name" }, r.stu.n), h("span", { class: "pod-sub" }, `${ord(pos)} place`),
+        h("span", { class: "pod-score" }, h("b", {}, year ? r.an.avg : r.x.t), h("span", { class: `gchip ${gcls(g)}` }, g))))) : null,
       ranked.length ? h("div", { class: "table-wrap results" }, h("table", {}, h("thead", {}, h("tr", {}, head.map((x) => h("th", { scope: "col" }, x)))), h("tbody", {}, rowsEl))) : empty("No results yet", "Scores appear here as soon as they are entered."),
       unranked.length ? h("p", { class: "muted" }, `${unranked.length} student${unranked.length === 1 ? "" : "s"} not scored yet.`) : null);
   }

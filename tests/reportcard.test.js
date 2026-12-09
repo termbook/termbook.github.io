@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { buildClassCards, OYO_GRADES, OYO_REPORT, round1, longDate, ratingText } from "../src/lib/reportcard.js";
 
 const SUBJECTS = ["General Mathematics", "English Language", "Agricultural Science", "Animal Husbandry", "Biology", "Chemistry", "Civic Education", "Commerce", "CRS", "Data Processing", "Economics", "Financial Accounting", "Geography", "Government", "Literature in English", "Marketing", "Physics", "Yoruba"];
-const school = { id: "s1", name: "Knowledge Base International Schools", address: "Apapa, Moniya, Ibadan", state: "Oyo", structure: { classes: [{ name: "SS1", arms: ["A"] }, { name: "SS2", arms: ["A"] }], subjectsByLevel: { JSS: [], SS: SUBJECTS } }, scoring: { weights: { a: 10, b: 10, c: 10, e: 70, at: 5, tb: 5, nb: 5 }, grades: OYO_GRADES }, report: { ...OYO_REPORT }, branding: { signature: "data:image/png;base64,AAAA" } };
+const school = { id: "s1", name: "Sample School", address: "1 School Road, Ibadan", state: "Oyo", structure: { classes: [{ name: "SS1", arms: ["A"] }, { name: "SS2", arms: ["A"] }], subjectsByLevel: { JSS: [], SS: SUBJECTS } }, scoring: { weights: { a: 10, b: 10, c: 10, e: 70, at: 5, tb: 5, nb: 5 }, grades: OYO_GRADES }, report: { ...OYO_REPORT }, branding: { signature: "data:image/png;base64,AAAA" } };
 // A continuous-assessment total (out of 30) is split over the three CA boxes.
 const split = (ca) => { const a = Math.min(10, ca), b = Math.min(10, Math.max(0, ca - 10)), c = Math.max(0, ca - 20); return { a, b, c }; };
 const entry = (ca, exam) => ({ ...split(ca), e: exam });
@@ -25,7 +25,7 @@ describe("report card, checked against the school's real cards", () => {
     expect(c.attendance).toEqual({ opened: 120, present: 100, absent: 20 });
     expect(c.affective).toMatchObject({ total: 40, obtained: 35 }); expect(c.psychomotor).toMatchObject({ total: 35, obtained: 29 });
     expect(c.student).toMatchObject({ sn: 1, className: "SSS2 A", gender: "FEMALE", classCategory: "", age: 16 });
-    expect(c.footer.nextTerm).toBe("Next Term Begins on Monday, 27th April, 2026."); expect(c.header.subheading).toBe("KNOWLEDGE BASE INTERNATIONAL SCHOOLS, APAPA, MONIYA, IBADAN");
+    expect(c.footer.nextTerm).toBe("Next Term Begins on Monday, 27th April, 2026."); expect(c.header.subheading).toBe("SAMPLE SCHOOL, 1 SCHOOL ROAD, IBADAN");
   });
   it("psychomotor total counts only the traits that were rated (first term card: 25 of 30)", () => {
     const [c] = buildClassCards({ roster: roster("SS1", "A"), sheets: [], term: 1, session: "2025/2026", school, remarks: { s1: { ratings: { technical: 4, ict: 4, gardening: 4, games: 5, creativity: 4, verbal: 4 } } } });

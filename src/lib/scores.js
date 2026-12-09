@@ -2,9 +2,9 @@
  * Score maths, ported from babatundeawo/scoresheet (logic.js) with two changes:
  * the weights and grade boundaries are now read from the school's settings instead of being fixed,
  * and the hard-coded student seed lists are gone. With the default settings every result is identical.
- * Score keys: a = 1st CA, b = 2nd CA, c = open day, e = exam, at = attendance, tb = textbook, nb = notebook.
+ * Score keys: a = 1st CA, b = 2nd CA, c = 3rd CA, e = exam.
  */
-export const DEFAULT_WEIGHTS = { a: 10, b: 10, c: 10, e: 70, at: 5, tb: 5, nb: 5 };
+export const DEFAULT_WEIGHTS = { a: 10, b: 10, c: 10, e: 70 };
 export const DEFAULT_GRADES = [
   { min: 70, g: "A" }, { min: 60, g: "B" }, { min: 50, g: "C" }, { min: 45, g: "D" }, { min: 40, g: "E" }, { min: 0, g: "F" },
 ];
@@ -91,8 +91,3 @@ export function parseNames(text) {
   return out;
 }
 
-/**
- * Suggestion only (never applied automatically): the Attendance /5 bonus from a term attendance percentage.
- * The scoresheet app has no automatic rule for this, so this is a simple proportional suggestion: round(pct / 100 * 5).
- */
-export const suggestAttendanceBonus = (pct) => Math.max(0, Math.min(5, Math.round((pct / 100) * 5)));

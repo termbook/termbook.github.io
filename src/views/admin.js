@@ -7,7 +7,7 @@ import { dateSelect, sessionOptions } from "../lib/datepick.js";
 import { schoolDaysUpTo, todayStr } from "../lib/attendance.js";
 import { promotionTarget } from "../lib/students.js";
 import { subjectsByLevel, unionSubjects } from "../lib/structure.js";
-import { DEFAULT_GRADES, DEFAULT_WEIGHTS } from "../lib/scores.js";
+import { DEFAULT_GRADES, DEFAULT_WEIGHTS, passMarkOf, withPassMark } from "../lib/scores.js";
 import { OYO_GRADES, OYO_REPORT } from "../lib/reportcard.js";
 import { DEFAULT_TUTOR_BANDS, DEFAULT_PRINCIPAL_BANDS, bandsFor, bandLine, parseBandLine } from "../lib/templates.js";
 import { validPhone } from "../lib/dates.js";
@@ -90,12 +90,13 @@ export async function setupView(host) {
       setupView(host); } catch (e) { toast(friendlyAuthError(e), "error"); }
   }
   // --- scoring
-  const w = s.scoring.weights; const wf = { a: input({ type: "number", value: w.a }), b: input({ type: "number", value: w.b }), c: input({ type: "number", value: w.c }), e: input({ type: "number", value: w.e }), at: input({ type: "number", value: w.at }), tb: input({ type: "number", value: w.tb }), nb: input({ type: "number", value: w.nb }) };
+  const w = s.scoring.weights; const wf = { a: input({ type: "number", value: w.a }), b: input({ type: "number", value: w.b }), c: input({ type: "number", value: w.c }), e: input({ type: "number", value: w.e }) };
+  const pm = input({ type: "number", min: 1, max: 99, value: passMarkOf(s.scoring.grades), id: "pm" });
   const gr = h("textarea", { rows: 6, "aria-label": "Grade boundaries" }, s.scoring.grades.map(gradeLine).join("\n")); const scMsg = h("p", { hidden: true, role: "status" });
-  const scoringCard = h("section", { class: "card" }, h("h2", {}, "Scoring"), h("p", { class: "muted" }, "Change these before scoring starts. Defaults are 10 / 10 / 10 / 70 with three /5 bonus marks added to the exam."),
-    field("1st CA out of", wf.a), field("2nd CA out of", wf.b), field("Open day out of", wf.c), field("Exam out of", wf.e), field("Attendance bonus out of", wf.at), field("Textbook bonus out of", wf.tb), field("Notebook bonus out of", wf.nb),
-    field("Grade boundaries, one per line", gr, "Write: lowest mark | grade | meaning | remark on the report card. Example: 70 | A | Distinction | Distinction. Only the first two are needed."), scMsg,
-    h("div", { class: "stack-row" }, h("button", { class: "btn btn-primary", type: "button", onclick: async () => { const weights = Object.fromEntries(Object.entries(wf).map(([k, v]) => [k, Math.max(0, +v.value || 0)])); if (weights.a + weights.b + weights.c + weights.e !== 100) return fail(scMsg, "The four main marks should add up to 100."); const grades = lines(gr.value).map(parseGradeLine); if (grades.some((g) => !Number.isFinite(g.min) || !g.g)) return fail(scMsg, "Each grade line needs a number and a grade, like: 70 A"); grades.sort((p, q) => q.min - p.min); if (grades[grades.length - 1].min !== 0) return fail(scMsg, "The lowest grade must start at 0."); try { await saveSchool({ scoring: { weights, grades } }); out(scMsg); } catch (e) { fail(scMsg, friendlyAuthError(e)); } } }, "Save scoring"),
+  const scoringCard = h("section", { class: "card" }, h("h2", {}, "Scoring"), h("p", { class: "muted" }, "Change these before scoring starts. Defaults are 10 / 10 / 10 / 70 (1st CA, 2nd CA, 3rd CA, exam). The pass mark is 40."),
+    field("1st CA out of", wf.a), field("2nd CA out of", wf.b), field("3rd CA out of", wf.c), field("Exam out of", wf.e),
+    field("Pass mark (out of 100)", pm, "Marks below this are a fail. The usual pass mark is 40."), field("Grade boundaries, one per line", gr, "Write: lowest mark | grade | meaning | remark on the report card. Example: 70 | A | Distinction | Distinction. Only the first two are needed."), scMsg,
+    h("div", { class: "stack-row" }, h("button", { class: "btn btn-primary", type: "button", onclick: async () => { const weights = Object.fromEntries(Object.entries(wf).map(([k, v]) => [k, Math.max(0, +v.value || 0)])); if (weights.a + weights.b + weights.c + weights.e !== 100) return fail(scMsg, "The four main marks should add up to 100."); const grades = lines(gr.value).map(parseGradeLine); if (grades.some((g) => !Number.isFinite(g.min) || !g.g)) return fail(scMsg, "Each grade line needs a number and a grade, like: 70 A"); grades.sort((p, q) => q.min - p.min); if (grades[grades.length - 1].min !== 0) return fail(scMsg, "The lowest grade must start at 0."); const mark = Math.round(+pm.value); if (!(mark >= 1 && mark <= 99)) return fail(scMsg, "The pass mark must be between 1 and 99."); const finalGrades = grades.length > 1 ? withPassMark(grades, mark) : grades; try { await saveSchool({ scoring: { weights, grades: finalGrades } }); out(scMsg); } catch (e) { fail(scMsg, friendlyAuthError(e)); } } }, "Save scoring"),
       h("button", { class: "btn", type: "button", onclick: () => { Object.entries(DEFAULT_WEIGHTS).forEach(([k, v]) => (wf[k].value = v)); gr.value = DEFAULT_GRADES.map(gradeLine).join("\n"); } }, "Reset to defaults")));
   // --- report card
   const rep = s.report || {}; void bandsFor; const br = s.branding || {}; let newBranding = { ...br };

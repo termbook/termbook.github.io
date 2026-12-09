@@ -4,7 +4,7 @@ import { calc, annual, rankOf, grade, termStats, DEFAULT_WEIGHTS, DEFAULT_GRADES
 /** Converts one stored sheet + the roster into the shape logic uses. */
 export function toSheetModel(sheet, roster) {
   const students = {}; roster.forEach((s) => (students[s.id] = { n: s.name, s: s.gender, r: s.repeater }));
-  return { subject: sheet.subject, bonus: sheet.bonus !== false, scores: sheet.scores || {}, students };
+  return { subject: sheet.subject, bonus: false, scores: sheet.scores || {}, students };
 }
 
 /**

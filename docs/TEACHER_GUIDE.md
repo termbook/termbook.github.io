@@ -15,10 +15,9 @@ Class teachers can add students to their own class and arm with the full form (s
 ## Scores (subject teachers)
 1. Open **Scores**. Tap your **class** first (for example JSS3 A or JSS3 B), then one of **that class's subjects**. The subject row shows only your subjects in the class you chose.
 2. Pick the term. The top shows how many students are scored, the class average, the highest and lowest totals, and the grades.
-3. Each student is one row. **Tap a student** to open their entry sheet: 1st CA, 2nd CA, open day, exam and the three bonus marks, with the total and grade updating as you type. Everything saves by itself. Use **Next** and **Previous** to move through the class. Press **Save**, or just tap outside the sheet, to close; either way your scores are saved. On a keyboard, **Enter** moves to the next box and, after the last box, to the next student.
+3. Each student is one row. **Tap a student** to open their entry sheet: 1st CA, 2nd CA, 3rd CA and exam, with the total and grade updating as you type. Everything saves by itself. Use **Next** and **Previous** to move through the class. Press **Save**, or just tap outside the sheet, to close; either way your scores are saved. On a keyboard, **Enter** moves to the next box and, after the last box, to the next student.
 4. A green edge on a row means all four main scores are in; amber means some are. Use **Male**, **Female** and **Not scored yet** to narrow the list, or search by name.
-5. The bonus marks are added to the exam when **Add bonus marks to exam** is ticked. The exam never goes above its maximum.
-6. **Results** shows the ranking for one term or the whole year and can be exported. **Class > Export to Excel** makes the paper scoresheet layout.
+5. **Results** shows the ranking for one term or the whole year and can be exported. **Class > Export to Excel** makes the paper scoresheet layout.
 
 You can edit only your own subjects. Class teachers and admins can read every subject for their class.
 
@@ -41,7 +40,7 @@ The principal's comment is added by the school admin.
 
 1. Open Scores, choose the class and subject, and pick the term.
 2. Press **Import scores from file** and choose an Excel or CSV file.
-3. The first row must have these headings: `Name`, optionally `Class` and `Arm`, and `1st Test`, `2nd Test`, `3rd Test` (or `Open day`), `Exam`.
+3. The first row must have these headings: `Name`, optionally `Class` and `Arm`, and `1st Test`, `2nd Test`, `3rd Test` (a heading of `3rd CA` also works), `Exam`.
 4. Read the preview. It lists students that were not found and scores that are not allowed (above the maximum). Press **Import and replace** to save.
 
 Blank cells change nothing. Write `0` for a real zero. Names are matched by spelling, in any word order, so correct a name in Students first if it differs.
