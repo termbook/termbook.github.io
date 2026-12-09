@@ -141,6 +141,12 @@ service cloud.firestore {
         allow read, write: if isClassTeacher(sid, resource == null ? request.resource.data.classKey : resource.data.classKey);
       }
 
+      // School calendar: terms, open days, breaks and other dated events. Staff read; the admin writes.
+      match /events/{eid} {
+        allow read: if staff(sid);
+        allow write: if isOwner() || isAdmin(sid);
+      }
+
       match /holidays/{date} {
         allow read: if staff(sid);
         allow write: if isOwner() || isAdmin(sid);
