@@ -498,3 +498,5 @@ h2.inline{display:inline;margin:0 0 0 var(--space-3)}
 #view>h1+.muted,#view>h1+.hint{margin-top:calc(var(--space-2) * -1)}
 #view>section.card,#view>.card{margin-bottom:var(--space-4)}
 #view>.toolbar{margin-bottom:var(--space-4)}
+/* On wide screens show every class and subject: the chips wrap onto more lines instead of hiding behind a scroll. */
+@media (min-width:720px){.chips{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}}
