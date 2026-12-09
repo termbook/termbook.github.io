@@ -512,3 +512,5 @@ h2.inline{display:inline;margin:0 0 0 var(--space-3)}
 .calrow[data-state=next]{border-color:var(--accent)}
 .chip.st-now{background:var(--primary-soft);color:var(--primary)}.chip.st-next{background:var(--warning-soft);color:var(--warning)}
 @media (max-width:520px){.calrow{grid-template-columns:6px minmax(0,1fr)}.calrow .chip,.calrow .btn{grid-column:2;justify-self:start}}
+/* Phone: a row that holds a tick box, text and buttons wraps, so the text keeps its width and the buttons sit underneath. */
+@media (max-width:720px){.row-card{flex-wrap:wrap;align-items:flex-start}.row-card>.grow{flex:1 1 12rem}.row-card>.stack-row{flex:1 1 100%;margin-top:0}.row-card>.stack-row .btn{flex:1 1 auto}}
