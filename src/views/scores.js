@@ -126,7 +126,7 @@ export async function scoresView(host) {
     const podium = [];
     const rowsEl = ranked.map((r) => { shown++; if (key(r) !== last) { pos = shown; last = key(r); }
       const g = grade(year ? r.an.avg : r.x.t, grades); if (pos <= 3 && podium.length < 6) podium.push({ pos, r, g });
-      return h("tr", { class: pos <= 3 ? "top" : "" }, h("td", { class: "posc" }, medal(pos) || ord(pos)), h("th", { scope: "row" }, r.stu.n, r.stu.r ? h("span", { class: "tag tag-warn" }, "Repeater") : null),
+      return h("tr", { class: pos <= 3 ? "toprow" : "" }, h("td", { class: "posc" }, medal(pos) || ord(pos)), h("th", { scope: "row" }, r.stu.n, r.stu.r ? h("span", { class: "tag tag-warn" }, "Repeater") : null),
         year ? [1, 2, 3].map((t2) => h("td", {}, r.an.t[t2] ? r.an.t[t2].t : "–")) : [r.x.a, r.x.b, r.x.c, r.x.ex].map((v) => h("td", {}, v)),
         h("td", { class: "totc" }, year ? r.an.avg : r.x.t), h("td", {}, h("span", { class: `gchip ${gcls(g)}` }, g))); });
     const head = year ? ["Position", "Student", "1st term", "2nd term", "3rd term", "Average", "Grade"] : ["Position", "Student", "1st CA", "2nd CA", "3rd CA", "Exam", "Total", "Grade"];
