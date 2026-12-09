@@ -1,6 +1,6 @@
 /** School calendar: staff read it; the admin adds and removes dates. Mid-term breaks are also marked as holidays in the attendance register. */
 import { h, mount, toast, empty, skeleton, field, formDialog, confirmDialog } from "../lib/dom.js";
-import { roleOf } from "../lib/store.js";
+import { roleOf, state } from "../lib/store.js";
 import { addHoliday } from "../lib/data.js";
 import { friendlyAuthError } from "./common.js";
 import * as E from "../lib/events.js";
@@ -21,7 +21,10 @@ export async function calendarView(host) {
   const redraw = () => calendarView(host);
   try {
     const list = await E.listEvents();
+    const offer = String(state.school?.state || "").toLowerCase().startsWith("oyo") && !E.OYO_2026_2027.every((o) => list.some((x) => x.id === o.id));
     mount(host, h("div", { class: "toolbar" }, h("h1", { class: "grow" }, "School calendar"), admin ? h("button", { class: "btn btn-primary", onclick: () => eventDialog(redraw) }, "Add a date") : null),
+      admin && offer ? h("div", { class: "banner banner-info" }, h("p", {}, "Load the Oyo State Ministry of Education 2026/2027 session calendar (terms, open days, mid-term breaks and vacations). Mid-term break days are also marked as holidays in the attendance register."),
+        h("button", { class: "btn btn-primary", onclick: async (ev) => { const b = ev.currentTarget; b.disabled = true; try { await E.seedCalendar(E.OYO_2026_2027); for (const e of E.OYO_2026_2027.filter((x) => x.kind === "break")) for (const d of E.weekdaysBetween(e.start, e.end)) await addHoliday(d, e.title); toast("Calendar loaded"); redraw(); } catch (err) { toast(friendlyAuthError(err), "error"); b.disabled = false; } } }, "Load the calendar")) : null,
       calendarList(list, { canEdit: admin, refresh: redraw }));
   } catch (e) { mount(host, h("h1", {}, "School calendar"), empty("Cannot load the calendar", friendlyAuthError(e))); }
 }

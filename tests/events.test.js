@@ -12,3 +12,10 @@ describe("school calendar helpers", () => {
   });
   it("writes dates in words", () => { expect(E.rangeText("2026-10-28")).toBe("Wed 28 Oct 2026"); expect(E.rangeText("2026-10-29", "2026-10-30")).toBe("Thu 29 Oct to Fri 30 Oct 2026"); });
 });
+
+describe("ready-made Oyo calendar", () => {
+  it("has fixed ids so loading it twice adds nothing new, and every break is a weekday range", () => {
+    const ids = E.OYO_2026_2027.map((x) => x.id); expect(new Set(ids).size).toBe(ids.length);
+    for (const b of E.OYO_2026_2027.filter((x) => x.kind === "break")) expect(E.weekdaysBetween(b.start, b.end).length).toBe(2);
+  });
+});
