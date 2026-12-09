@@ -309,7 +309,7 @@ h2 .count,.sec .count{margin-left:var(--space-2);font:700 var(--step--2) var(--f
 .sheet-f .stack-row{margin:0;display:grid;grid-template-columns:1fr 1fr 1.2fr}
 .sheet-f .linkbtn{align-self:center}
 @media (max-width:640px){.sheet-dlg{padding:0}.sheet-h,.sheet-b{padding-inline:var(--space-4)}.sheet-f{padding:var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom))}}
-.results table{min-width:34rem}.results .posc{font-weight:800;width:4.5rem;white-space:nowrap}.results .totc{font-weight:800;font-size:var(--step-0);font-variant-numeric:tabular-nums}.results tr.top{background:color-mix(in srgb,var(--accent-soft) 60%,transparent)}.results tbody th{font-weight:600}.results td{font-variant-numeric:tabular-nums}
+.results table{min-width:34rem}.results .posc{font-weight:800;width:4.5rem;white-space:nowrap}.results .totc{font-weight:800;font-size:var(--step-0);font-variant-numeric:tabular-nums}.results tr.toprow{background:color-mix(in srgb,var(--accent-soft) 60%,transparent)}.results tbody th{font-weight:600}.results td{font-variant-numeric:tabular-nums}
 .report{background:#fff;color:#000;padding:var(--space-4);border:1px solid var(--border);border-radius:var(--radius-md);margin:var(--space-3) 0;overflow-x:auto}.report table{font-size:.85rem;min-width:30rem}.report h2{margin-top:0;color:#000}
 #print-area{display:none}
 @media print{body>*:not(#print-area){display:none!important}#print-area{display:block!important}.report{break-after:page;border:0;color:#000}}
