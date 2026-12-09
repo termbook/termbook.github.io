@@ -83,3 +83,9 @@ An administrator can work in every class and subject, so no class or subject nee
 ## Removed students
 
 To bring back a student who was removed: Students, tick **Show removed**, select the student, press **Restore**.
+
+## School calendar
+
+Open **Calendar** in the menu. The admin presses **Add a date** to add terms, open days, mid-term breaks, vacations and other events. Teachers can read the dates but not change them. Mid-term breaks are also marked as holidays in the attendance register.
+
+**One-time step after this feature is published:** add the calendar rule to your Firebase rules (see the pull request for the exact lines), otherwise the Calendar page shows "Cannot load the calendar".
