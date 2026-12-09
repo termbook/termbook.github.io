@@ -80,6 +80,17 @@ describe("required rules", () => {
   });
 });
 
+describe("school calendar", () => {
+  it("staff of the school can read dates; only that school's admin writes them", async () => {
+    await assertSucceeds(setDoc(doc(as("adm1"), "schools/s1/events/e1"), { title: "Open day", kind: "open", start: "2026-10-28", end: "" }));
+    await assertSucceeds(getDoc(doc(as("ctch"), "schools/s1/events/e1")));
+    await assertFails(setDoc(doc(as("ctch"), "schools/s1/events/e2"), { title: "x", start: "2026-10-28" }));
+    await assertFails(setDoc(doc(as("adm2"), "schools/s1/events/e3"), { title: "x", start: "2026-10-28" }));
+    await assertFails(getDoc(doc(as("other"), "schools/s1/events/e1")));
+    await assertFails(getDoc(doc(as("parent1"), "schools/s1/events/e1")));
+  });
+});
+
 describe("student management", () => {
   it("the school admin can promote and tag a student as no longer in school; another school's admin cannot", async () => {
     await assertSucceeds(updateDoc(doc(as("adm1"), "schools/s1/students/st1"), { class: "SS3", classKey: "SS3|A", status: "active" }));
