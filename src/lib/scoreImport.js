@@ -1,6 +1,6 @@
 /**
  * Plans a score import from a spreadsheet table (array of rows). Pure: no network, so it is unit-tested.
- * Headings (first row that has a Name column): Name, Class (optional), Arm (optional), 1st Test, 2nd Test, 3rd Test or Open day, Exam.
+ * Headings (first row that has a Name column): Name, Class (optional), Arm (optional), 1st Test, 2nd Test, 3rd Test, Exam.
  * A blank cell leaves the saved score untouched. Rows for other classes or arms are skipped, so one file can hold several classes.
  */
 import { normName } from "./students.js";
@@ -12,7 +12,7 @@ export const SCORE_COLS = [
   ["c", /^(3rd|third)[\s_-]*(test|ca)$|^open[\s_-]*day$|^class[\s_-]*exercise$/i],
   ["e", /^exam$/i],
 ];
-export const SCORE_LABEL = { a: "1st test", b: "2nd test", c: "3rd test / open day", e: "Exam" };
+export const SCORE_LABEL = { a: "1st test", b: "2nd test", c: "3rd test", e: "Exam" };
 const tidy = (v) => String(v ?? "").toUpperCase().replace(/\s+/g, "");
 /** Names match whatever the word order, spacing or capitals ("OJO Abdullahi Ademola" = "Ademola Ojo Abdullahi"). */
 const tokenKey = (n) => normName(n).replace(/[^A-Z0-9 -]/g, "").split(" ").filter(Boolean).sort().join(" ");

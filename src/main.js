@@ -3,7 +3,7 @@ import { configured, auth } from "./lib/firebase.js";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { state, roleOf } from "./lib/store.js";
 import { APP_NAME } from "./lib/config.js";
-import { loadProfile, loadSchool, tryBootstrapOwner } from "./lib/data.js";
+import { loadProfile, loadSchool, syncPublicDirectory, tryBootstrapOwner } from "./lib/data.js";
 import { icon } from "./lib/icons.js";
 import { authView, forgotView, verifyView, waitingView, onboardingView } from "./views/auth.js";
 import { overviewView, teachersView, setupView } from "./views/admin.js";
@@ -91,6 +91,7 @@ async function boot() {
       if (p.role === "teacher" && p.status !== "active") { setBare(true); return mount(view, waitingView(p.status === "rejected" ? "rejected" : "pending")); }
       if ((p.role === "admin" || p.role === "teacher") && p.schoolId) state.school = await loadSchool(p.schoolId);
       if (p.role === "teacher" && state.school?.status === "pending") state.school.banner = true;
+      if (p.role === "admin" && state.school) syncPublicDirectory(state.school).catch(() => {}); // keeps the class list new teachers see up to date
     } catch (e) { setBare(true); return mount(view, empty("Cannot load your account", e?.message || "Check your connection and try again.")); }
     setBare(false); buildNav(); if (!location.hash || /^#\/(login|register|forgot)/.test(location.hash)) location.hash = navItems(navRole())[0][0]; route();
   });

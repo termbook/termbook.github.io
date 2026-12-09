@@ -3,7 +3,7 @@ import { db, auth } from "./firebase.js";
 import { state, effectiveSchoolId } from "./store.js";
 import { classKey } from "./students.js";
 import { DEFAULT_WEIGHTS, DEFAULT_GRADES } from "./scores.js";
-import { DEFAULT_SUBJECTS_BY_LEVEL, unionSubjects } from "./structure.js";
+import { DEFAULT_SUBJECTS_BY_LEVEL, unionSubjects, sameStructure } from "./structure.js";
 import {
   doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, collection, getDocs, query, where, onSnapshot, writeBatch, serverTimestamp, orderBy, FieldPath, deleteField,
 } from "firebase/firestore";
@@ -76,11 +76,25 @@ export async function nationalHolidays() { try { const s = await getDoc(ref("con
 export async function saveNationalHolidays(list) { await setDoc(ref("config/holidays"), { list }); await audit("national_holidays", "config/holidays", { count: list.length }); }
 
 // ---- school settings ----
+/**
+ * Sign-up pages read a public copy of the class list (classes, arms, subjects). If that copy falls behind the school's own record,
+ * new teachers see old classes. Called when an admin opens the portal. Returns true when it had to bring the copy up to date.
+ */
+export async function syncPublicDirectory(school) {
+  if (!school?.id || school.status !== "verified") return false;
+  const pubRef = ref(`publicSchools/${school.id}`); const snap = await getDoc(pubRef);
+  if (!snap.exists()) return false;
+  const want = school.structure || DEFAULT_STRUCTURE;
+  if (sameStructure(snap.data().structure, want)) return false;
+  await updateDoc(pubRef, { structure: want }); return true;
+}
+
 export async function saveSchool(patch) {
   await updateDoc(ref(sp()), patch); state.school = { ...state.school, ...patch };
   if ((patch.structure || patch.branding || patch.name) && state.school.status === "verified") {
     const pub = {}; if (patch.name) pub.name = patch.name; if (patch.structure) pub.structure = patch.structure; if (patch.branding) pub.branding = { logo: patch.branding.logo || "", stateLogo: patch.branding.stateLogo || "" };
-    await updateDoc(ref(`publicSchools/${effectiveSchoolId()}`), pub).catch(() => {});
+    try { await updateDoc(ref(`publicSchools/${effectiveSchoolId()}`), pub); }
+    catch { if (patch.structure) throw new Error("Saved, but the class list shown to new teachers could not be updated. Check your connection and press Save again."); }
   }
   await audit("school_settings", sp(), Object.keys(patch));
 }
@@ -224,7 +238,7 @@ const sheetReady = new Set();
 /** Saves one score cell. Empty values are removed, so "not entered" stays different from zero. */
 export async function saveCell(session, subject, key, meta, term, sid, field, value) {
   const id = sheetId(session, subject, key); const r = ref(sp(`sheets/${id}`));
-  if (!sheetReady.has(id)) { const s = await getDoc(r); if (!s.exists()) await setDoc(r, { subject, classKey: key, session, schoolId: effectiveSchoolId(), bonus: true, scores: {}, teacher: meta.teacher || "", createdAt: serverTimestamp() }); sheetReady.add(id); }
+  if (!sheetReady.has(id)) { const s = await getDoc(r); if (!s.exists()) await setDoc(r, { subject, classKey: key, session, schoolId: effectiveSchoolId(), bonus: false, scores: {}, teacher: meta.teacher || "", createdAt: serverTimestamp() }); sheetReady.add(id); }
   await updateDoc(r, new FieldPath("scores", String(term), sid, field), value === "" ? deleteField() : value, "updatedAt", serverTimestamp());
 }
 export async function saveSheetFlag(session, subject, key, patch) { await updateDoc(ref(sp(`sheets/${sheetId(session, subject, key)}`)), patch).catch(async () => { await setDoc(ref(sp(`sheets/${sheetId(session, subject, key)}`)), { subject, classKey: key, session, schoolId: effectiveSchoolId(), scores: {}, bonus: true, ...patch }, { merge: true }); }); }

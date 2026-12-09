@@ -31,15 +31,15 @@ it("choose a class, then a subject of that class; tap a student to open the entr
   rows[0].click(); const dlg = document.querySelector("dialog.sheet-dlg"); expect(dlg.hasAttribute("open")).toBe(true); expect(dlg.textContent).toContain("ADE BOLA");
   const inp = (k) => dlg.querySelector(`input[data-k="${k}"]`);
   type(inp("a"), "15"); expect(inp("a").value).toBe("10");                       // clamped to the maximum
-  type(inp("b"), "8"); type(inp("c"), "9"); type(inp("e"), "60"); type(inp("at"), "5"); type(inp("tb"), "5");
-  expect(dlg.querySelector(".live strong").textContent).toBe("97");              // 10 + 8 + 9 + exam capped at 70
-  expect(rows[0].querySelector(".tot").textContent).toBe("97"); expect(rows[0].querySelector(".gchip").textContent).toBe("A"); expect(rows[0].textContent).toContain("All scores entered");
+  type(inp("b"), "8"); type(inp("c"), "9"); type(inp("e"), "60");
+  expect(dlg.querySelector(".live strong").textContent).toBe("87");              // 10 + 8 + 9 + 60
+  expect(rows[0].querySelector(".tot").textContent).toBe("87"); expect(rows[0].querySelector(".gchip").textContent).toBe("A"); expect(rows[0].textContent).toContain("All scores entered");
   expect(host.querySelector(".kpis").textContent).toContain("1 / 3");
   [...dlg.querySelectorAll("button")].find((b) => b.textContent.includes("Next")).click(); await tick();      // opens the next student
   const dlg2 = document.querySelector("dialog.sheet-dlg"); expect(dlg2.textContent).toContain("CHUKWU OBI");   // the list shows males first, then females
   type(dlg2.querySelector('input[data-k="e"]'), "50"); expect(rows[1].textContent).toContain("1 of 4 entered");
   [...dlg2.querySelectorAll("button")].find((b) => b.textContent === "Save").click(); await tick(700);
-  expect(document.querySelector("dialog.sheet-dlg")).toBeNull(); expect(saved.length).toBeGreaterThan(6);       // saved without pressing anything
+  expect(document.querySelector("dialog.sheet-dlg")).toBeNull(); expect(saved.length).toBeGreaterThan(4);       // saved without pressing anything
   host.querySelectorAll(".subtabs button")[1].click(); await tick();
   const trs = [...host.querySelectorAll(".results tbody tr")]; expect(trs[0].querySelector("th").textContent).toBe("ADE BOLA"); expect(trs[0].querySelector(".posc").textContent).toContain("🥇");
 });

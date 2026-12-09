@@ -514,3 +514,9 @@ h2.inline{display:inline;margin:0 0 0 var(--space-3)}
 @media (max-width:520px){.calrow{grid-template-columns:6px minmax(0,1fr)}.calrow .chip,.calrow .btn{grid-column:2;justify-self:start}}
 /* Phone: a row that holds a tick box, text and buttons wraps, so the text keeps its width and the buttons sit underneath. */
 @media (max-width:720px){.row-card{flex-wrap:wrap;align-items:flex-start}.row-card>.grow{flex:1 1 12rem}.row-card>.stack-row{flex:1 1 100%;margin-top:0}.row-card>.stack-row .btn{flex:1 1 auto}}
+/* Subject results: the top three */
+.podium{display:grid;gap:var(--space-3);grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));margin:var(--space-4) 0}
+.pod{display:grid;gap:2px;padding:var(--space-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-1);border-top:4px solid var(--c6)}
+.pod.p1{border-top-color:#E0A100}.pod.p2{border-top-color:#8A90A8}.pod.p3{border-top-color:#B8733A}
+.pod-medal{font-size:1.5rem;line-height:1}.pod-name{overflow-wrap:anywhere}.pod-sub{color:var(--text-muted);font-size:.85rem}
+.pod-score{display:flex;align-items:center;gap:var(--space-2);margin-top:var(--space-2)}.pod-score b{font-size:1.5rem;font-variant-numeric:tabular-nums}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { calc, annual, rankOf, grade, ord, parseNames, suggestAttendanceBonus, DEFAULT_WEIGHTS } from "../src/lib/scores.js";
+import { calc, annual, rankOf, grade, ord, parseNames, DEFAULT_WEIGHTS } from "../src/lib/scores.js";
 const sheet = (scores, bonus = true) => ({ bonus, students: { a: { n: "A", s: "M" }, b: { n: "B", s: "F" }, c: { n: "C", s: "F" } }, scores });
 describe("scoring rules (unchanged from the scoresheet app)", () => {
   it("returns null until something is entered", () => { expect(calc(sheet({}), 1, "a")).toBeNull(); });
@@ -36,8 +36,5 @@ describe("scoring rules (unchanged from the scoresheet app)", () => {
   it("formats ordinals and parses pasted names", () => {
     expect([1, 2, 3, 4, 11, 12, 13, 21, 22].map(ord)).toEqual(["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd"]);
     expect(parseNames("1. Ade Bola, F\nTunde Ola, M, R\n")).toEqual([{ n: "Ade Bola", s: "F", r: false }, { n: "Tunde Ola", s: "M", r: true }]);
-  });
-  it("suggests the attendance bonus without applying it", () => {
-    expect([100, 90, 50, 0].map(suggestAttendanceBonus)).toEqual([5, 5, 3, 0]);
   });
 });

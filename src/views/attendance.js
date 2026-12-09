@@ -93,11 +93,17 @@ export async function attendanceView(host, tab = "register") {
       h("div", { class: "toolbar" }, h("h2", {}, "Per student"), h("button", { class: "btn btn-sm", onclick: () => downloadCsv(`week-${ui.week}-attendance.csv`, csv) }, "Export CSV")), grp("M", "Males"), grp("F", "Females"));
   }
   function termTab(st) {
-    const t = termSummary({ students: st, attendance: data.att, holidays: data.hol, termStart, weeks, today: todayStr(), atRiskBelow: atRisk }); const csv = [["#", "Name", "Marks", "Max", "Percent"]];
-    const rows = t.rows.map(({ st: x, pts, pct }, i) => { csv.push([i + 1, x.name, pts, t.maxPts, Math.round(pct) + "%"]); return h("tr", {}, h("td", {}, i + 1), h("td", {}, x.name, pct < atRisk ? h("span", { class: "tag tag-err" }, "At risk") : null), h("td", {}, bar(pct, Math.round(pct) + "%", pct < atRisk))); });
+    const t = termSummary({ students: st, attendance: data.att, holidays: data.hol, termStart, weeks, today: todayStr(), atRiskBelow: atRisk }); const csv = [["#", "Gender", "Name", "Marks", "Max", "Percent"]];
+    // Males and females are listed separately, each with its own total.
+    const grp = (g, title) => {
+      const part = t.groups[g]; if (!part.rows.length) return null;
+      const rows = part.rows.map(({ st: x, pts, pct }, i) => { csv.push([i + 1, title, x.name, pts, t.maxPts, Math.round(pct) + "%"]); return h("tr", {}, h("td", {}, i + 1), h("td", {}, x.name, pct < atRisk ? h("span", { class: "tag tag-err" }, "At risk") : null), h("td", {}, bar(pct, Math.round(pct) + "%", pct < atRisk))); });
+      return [h("h2", {}, `${title} (${part.rows.length})`), h("div", { class: "table-wrap" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "#"), h("th", {}, "Name"), h("th", {}, "Attendance"))), h("tbody", {}, rows), h("tfoot", {}, h("tr", {}, h("th", { colspan: 2 }, `${title} total`), h("td", {}, `${part.actual} / ${part.expected} (${part.pct.toFixed(1)}%)`)))))];
+    };
+    const males = grp("M", "Males"), females = grp("F", "Females");
     mount(body, h("div", { class: "stats" }, h("div", { class: "stat" }, h("div", { class: "v" }, t.schoolDays), h("div", { class: "l" }, "School days")), h("div", { class: "stat" }, h("div", { class: "v" }, t.grandPct.toFixed(0) + "%"), h("div", { class: "l" }, "Class average")), h("div", { class: "stat" }, h("div", { class: "v" }, t.atRisk), h("div", { class: "l" }, `Below ${atRisk}%`))),
       h("p", { class: "muted" }, `School days so far: ${t.schoolDays} (weekends and holidays excluded, future dates not counted).`), h("div", { class: "toolbar" }, h("button", { class: "btn btn-sm", onclick: () => downloadCsv("term-attendance.csv", csv) }, "Export CSV")),
-      h("div", { class: "table-wrap" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "#"), h("th", {}, "Name"), h("th", {}, "Attendance"))), h("tbody", {}, rows))));
+      males, females);
   }
   load();
 }

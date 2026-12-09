@@ -36,3 +36,10 @@ describe("planScoreImport", () => {
     expect(planScoreImport([["Name", "Foo"]], roster, { cls: "J", arm: "A", weights: w }).error).toMatch(/score columns/);
   });
 });
+
+describe("3rd CA heading", () => {
+  it("reads a 3rd CA column as the third test", () => {
+    const p = planScoreImport([["Name", "1st CA", "2nd CA", "3rd CA", "Exam"], ["ADEWUMI STEPHEN", 9, 8, 7, 60]], roster, { cls: "JSS3", arm: "A", weights: w });
+    expect(p.todo[0].vals).toEqual({ a: 9, b: 8, c: 7, e: 60 });
+  });
+});
