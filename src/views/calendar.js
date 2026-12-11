@@ -12,8 +12,8 @@ export function calendarList(list, { canEdit, refresh }) {
   const label = { now: "On now", next: "Next up", past: "Done" };
   return h("div", { class: "cal" }, items.map((e) => h("article", { class: "calrow", "data-kind": e.kind, "data-state": e.state },
     h("div", { class: "calmark", "aria-hidden": "true" }), h("div", { class: "calbody" }, h("strong", {}, e.title), h("div", { class: "hint" }, E.rangeText(e.start, e.end), e.note ? ` · ${e.note}` : "")),
-    h("span", { class: "chip" }, E.KINDS[e.kind] || "Event"), label[e.state] ? h("span", { class: `chip st-${e.state}` }, label[e.state]) : null,
-    canEdit ? h("button", { class: "btn btn-sm btn-danger-quiet", "aria-label": `Delete ${e.title}`, onclick: async () => { if (await confirmDialog({ title: "Delete this date?", confirmLabel: "Delete", danger: true })) { await E.removeEvent(e.id); refresh(); } } }, "Delete") : null)));
+    h("div", { class: "calmeta" }, h("span", { class: "chip" }, E.KINDS[e.kind] || "Event"), label[e.state] ? h("span", { class: `chip st-${e.state}` }, label[e.state]) : null,
+    canEdit ? h("button", { class: "btn btn-sm btn-danger-quiet", "aria-label": `Delete ${e.title}`, onclick: async () => { if (await confirmDialog({ title: "Delete this date?", confirmLabel: "Delete", danger: true })) { await E.removeEvent(e.id); refresh(); } } }, "Delete") : null))));
 }
 
 export async function calendarView(host) {
