@@ -502,16 +502,16 @@ h2.inline{display:inline;margin:0 0 0 var(--space-3)}
 @media (min-width:720px){.chips{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}}
 /* School calendar */
 .cal{display:flex;flex-direction:column;gap:var(--space-2)}
-.calrow{display:grid;grid-template-columns:6px minmax(0,1fr) auto;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4) var(--space-3) var(--space-3);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-1)}
+.calrow{display:grid;grid-template-columns:5px minmax(0,1fr) auto;align-items:center;gap:var(--space-3);padding:var(--space-2) var(--space-3);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:none}
 .calrow .calmark{align-self:stretch;border-radius:3px;background:var(--c0)}
 .calrow[data-kind=open] .calmark{background:var(--c2)}.calrow[data-kind=break] .calmark{background:var(--c3)}.calrow[data-kind=vacation] .calmark{background:var(--c4)}.calrow[data-kind=event] .calmark{background:var(--c1)}
 .calbody{min-width:0}.calbody strong{display:block;overflow-wrap:anywhere}
-.calrow .chip,.calrow .btn{justify-self:end}
+.calmeta{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--space-2)}.calrow .btn{min-height:32px;padding:0 var(--space-3)}
 .calrow[data-state=past]{opacity:.6}
 .calrow[data-state=now]{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
 .calrow[data-state=next]{border-color:var(--accent)}
 .chip.st-now{background:var(--primary-soft);color:var(--primary)}.chip.st-next{background:var(--warning-soft);color:var(--warning)}
-@media (max-width:520px){.calrow{grid-template-columns:6px minmax(0,1fr)}.calrow .chip,.calrow .btn{grid-column:2;justify-self:start}}
+@media (max-width:520px){.calrow{grid-template-columns:5px minmax(0,1fr)}.calmeta{grid-column:2;justify-content:flex-start}}
 /* Phone: a row that holds a tick box, text and buttons wraps, so the text keeps its width and the buttons sit underneath. */
 @media (max-width:720px){.row-card{flex-wrap:wrap;align-items:flex-start}.row-card>.grow{flex:1 1 12rem}.row-card>.stack-row{flex:1 1 100%;margin-top:0}.row-card>.stack-row .btn{flex:1 1 auto}}
 /* Subject results: the top three */
@@ -520,3 +520,21 @@ h2.inline{display:inline;margin:0 0 0 var(--space-3)}
 .pod.p1{border-top-color:#E0A100}.pod.p2{border-top-color:#8A90A8}.pod.p3{border-top-color:#B8733A}
 .pod-medal{font-size:1.5rem;line-height:1}.pod-name{overflow-wrap:anywhere}.pod-sub{color:var(--text-muted);font-size:.85rem}
 .pod-score{display:flex;align-items:center;gap:var(--space-2);margin-top:var(--space-2)}.pod-score b{font-size:1.5rem;font-variant-numeric:tabular-nums}
+
+/* Compact: tighter cards, panels, stats, rows and the bottom bar, in the spirit of the KBI portal. */
+#view{padding:var(--space-3) var(--space-4) var(--space-7)}
+@media (min-width:900px){#view{padding:var(--space-5) var(--space-6) var(--space-7)}}
+.card,.panel{padding:var(--space-4);border-radius:var(--radius-md);box-shadow:none}
+.stat,.kpi{padding:var(--space-3);border-radius:var(--radius-md);box-shadow:none}
+.stats,.kpis{gap:var(--space-2);margin-bottom:var(--space-4)}
+.row-card{padding:var(--space-2) var(--space-3);box-shadow:none}
+.list,.cal{gap:6px}
+.stack{gap:var(--space-2);margin-top:var(--space-3)}
+.toolbar{margin-bottom:var(--space-3)}
+#view h2{margin:var(--space-5) 0 var(--space-2)}
+.btn{min-height:40px;padding:0 var(--space-4)}.btn-sm{min-height:34px;padding:0 var(--space-3)}
+.chip{min-height:24px;padding:0 var(--space-2)}
+.tabs{padding:4px;border-radius:20px}.tabs a{min-height:48px;border-radius:16px}
+.main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+@media (min-width:900px){.main{padding-bottom:0}}
+@media (max-width:720px){.row-card>.stack-row{gap:6px}.row-card>.stack-row .btn{min-height:34px;padding:0 var(--space-3);font-size:var(--step--1)}.row-card{gap:var(--space-2)}}
