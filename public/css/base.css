@@ -31,5 +31,11 @@ a:hover{text-decoration-thickness:2px}
 .brand img{width:34px;height:34px;border-radius:10px;box-shadow:0 6px 16px -8px var(--primary)}
 html{scrollbar-color:var(--border-strong) transparent}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:10px;border:2px solid var(--bg)}::-webkit-scrollbar-track{background:transparent}
+/* legal pages */
+.legal{max-width:46rem;padding-block:3rem}
+.keypoints{background:var(--primary-softer);border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:var(--radius-md);padding:var(--space-4) var(--space-5);margin-bottom:var(--space-5)}
+.keypoints h2{font-size:var(--step-1);margin-bottom:var(--space-2)}
+.keypoints ul{margin:0 0 var(--space-3);padding-left:1.2rem}
+.keypoints p{margin:0;font-size:var(--step--1)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media print{.no-print,header,nav{display:none!important}body{background:#fff;color:#000}}

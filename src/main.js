@@ -71,7 +71,14 @@ async function route() {
 }
 async function manageSchool(sc) { state.schoolId = sc.id; state.school = sc; buildNav(); location.hash = "#/admin"; route(); }
 
+function initTheme() {
+  const b = $("#theme"); const root = document.documentElement;
+  const draw = () => { const dark = root.dataset.theme === "dark"; b.replaceChildren(icon(dark ? "sun" : "moon")); b.setAttribute("aria-pressed", String(dark)); b.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme"); };
+  b.addEventListener("click", () => { const dark = root.dataset.theme !== "dark"; if (dark) root.dataset.theme = "dark"; else delete root.dataset.theme; try { localStorage.setItem("termbook-theme", dark ? "dark" : "light"); } catch { /* storage blocked */ } draw(); });
+  draw();
+}
 async function boot() {
+  initTheme();
   $("#signout").addEventListener("click", () => signOut(auth));
   const net = () => { const on = navigator.onLine; $("#net").dataset.offline = on ? "" : "1"; $("#net").setAttribute("aria-label", on ? "Online" : "Offline: changes are saved on this device and sync later"); $("#net span").textContent = on ? "Online" : "Offline"; }; addEventListener("online", net); addEventListener("offline", net); net();
   addEventListener("scroll", () => shell.classList.toggle("scrolled", window.scrollY > 4), { passive: true });

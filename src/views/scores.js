@@ -122,7 +122,7 @@ export async function scoresView(host) {
     const ranked = (year ? list.filter((r) => r.an.n) : list.filter((r) => r.x)).sort((p, q) => (year ? q.an.avg - p.an.avg : q.x.t - p.x.t));
     const unranked = list.filter((r) => !ranked.includes(r));
     let pos = 0, last = null, shown = 0; const key = (r) => (year ? r.an.avg : r.x.t);
-    const medal = (n) => (n === 1 ? "🥇" : n === 2 ? "🥈" : n === 3 ? "🥉" : "");
+    const medal = (n) => (n >= 1 && n <= 3 ? h("span", { class: `medal m${n}`, role: "img", "aria-label": `${ord(n)} place` }, String(n)) : null);
     const podium = [];
     const rowsEl = ranked.map((r) => { shown++; if (key(r) !== last) { pos = shown; last = key(r); }
       const g = grade(year ? r.an.avg : r.x.t, grades); if (pos <= 3 && podium.length < 6) podium.push({ pos, r, g });
