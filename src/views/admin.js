@@ -17,14 +17,20 @@ export async function overviewView(host) {
   mount(host, h("h1", {}, "Overview"), skeleton(3));
   const s = state.school; let teachers = []; try { teachers = await listTeachers(); } catch { /* offline */ }
   const pending = teachers.filter((t) => t.status === "pending").length;
-  studentsOnce().catch(() => null).then((list) => {
-    if (!list) return;
+  studentsOnce().catch(() => null).then(async (list) => {
+    if (!list) return; const term = await loadTerm(s.current.session, s.current.term).catch(() => null) || {};
     const act = list.filter((x) => !x.deleted && x.status === "active").length, pend = list.filter((x) => !x.deleted && x.status === "pending").length;
     const card = (v, l, href) => h("a", { class: "stat", href }, h("div", { class: "v" }, v), h("div", { class: "l" }, l));
     mount(host, h("h1", {}, s.name),
       s.status === "pending" ? h("p", { class: "banner banner-warn" }, "Your school is waiting for verification by the platform owner. You can set up classes and students now. Teachers can find your school after it is verified.") : null,
       s.status === "rejected" ? h("p", { class: "banner banner-error" }, "Your school was not verified. Contact the platform owner.") : null,
-      h("div", { class: "stats" }, card(act, "Active students", "#/admin/students"), card(pend, "Students to confirm", "#/admin/students"), card(pending, "Teachers waiting", "#/admin/teachers"), card(`${s.current.session} · Term ${s.current.term}`, "Current term", "#/admin/setup")));
+      h("div", { class: "stats" }, card(act, "Active students", "#/admin/students"), card(pend, "Students to confirm", "#/admin/students"), card(pending, "Teachers waiting", "#/admin/teachers"), card(`${s.current.session} · Term ${s.current.term}`, "Current term", "#/admin/setup")),
+      h("section", { class: "card checklist" }, h("h2", {}, "Setup progress"), h("ul", {}, [
+        ["Classes and subjects are set", (s.structure?.classes || []).length > 0 && (s.structure?.subjects || []).length > 0, "#/admin/setup"],
+        ["Term start date is set", Boolean(term.startDate), "#/admin/setup"],
+        ["Students are added", act + pend > 0, "#/admin/students"],
+        ["Teachers are approved", teachers.some((t) => t.status === "active"), "#/admin/teachers"],
+      ].map(([label, ok, href]) => h("li", { "data-ok": String(ok) }, h("span", { class: "chk-mark", "aria-hidden": "true" }, ok ? "\u2713" : ""), h("a", { href }, label), h("span", { class: "sr" }, ok ? " (done)" : " (to do)")))), pending ? h("p", { class: "banner banner-warn" }, `${pending} teacher${pending === 1 ? " is" : "s are"} waiting for your approval.`, " ", h("a", { href: "#/admin/teachers" }, "Review")) : null));
   });
 }
 

@@ -11,7 +11,9 @@
     "preview": "vite preview",
     "test": "vitest run --exclude tests/rules.test.js",
     "test:rules": "firebase emulators:exec --only firestore --project termbook-test \"vitest run tests/rules.test.js\"",
-    "lint": "eslint src tests"
+    "lint": "eslint src tests",
+    "prebuild": "node scripts/build-help.mjs",
+    "help": "node scripts/build-help.mjs"
   },
   "dependencies": {
     "firebase": "^11.0.0",
