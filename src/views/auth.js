@@ -1,4 +1,5 @@
-import { h, field, mount, toast } from "../lib/dom.js";
+import { h, field, mount, toast, steps } from "../lib/dom.js";
+import { icon } from "../lib/icons.js";
 import { auth } from "../lib/firebase.js";
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, sendEmailVerification, sendPasswordResetEmail, signOut } from "firebase/auth";
 import { input, select, msg, busy, friendlyAuthError, loadNg, rolePicker } from "./common.js";
@@ -59,17 +60,19 @@ export function waitingView(kind, user) {
     rejected: ["Request not approved", "Your school's admin did not approve this request. Speak to them if you think this is a mistake."],
     removed: ["Admin access removed", "The platform owner has replaced the admin of this school. Contact the platform owner if you think this is a mistake."],
     school: ["School waiting for verification", "The platform owner has not verified your school yet. Teachers can find your school only after it is verified. You can set up classes and subjects meanwhile."] }[kind];
-  return card(h("h1", {}, t[0]), h("p", {}, t[1]), h("button", { class: "btn", type: "button", onclick: () => signOut(auth) }, "Log out"));
+  const track = { pending: ["Account created", "Waiting for approval", "Full access"], school: ["Account created", "Awaiting verification", "Full access"] }[kind];
+  return card(h("h1", {}, t[0]), track ? steps(track, 1) : null, h("p", {}, t[1]), h("button", { class: "btn", type: "button", onclick: () => signOut(auth) }, "Log out"));
 }
 
 /** After verification, before a profile exists: choose a role and complete it. */
 export function onboardingView(user, onDone) {
   const host = h("div", {});
-  const pick = () => mount(host, card(h("h1", {}, "Who are you?"),
+  const roleCard = (ic, title, sub, onclick) => h("button", { class: "rolecard", type: "button", onclick }, h("span", { class: "rc-ic" }, icon(ic)), h("span", {}, h("strong", {}, title), h("small", {}, sub)));
+  const pick = () => mount(host, card(h("h1", {}, "Who are you?"), h("p", { class: "muted" }, "Choose one. You can only be one of these on this account."),
     h("div", { class: "stack" },
-      h("button", { class: "btn btn-primary", type: "button", onclick: () => adminForm() }, "I am registering a school"),
-      h("button", { class: "btn", type: "button", onclick: () => teacherForm() }, "I am a teacher joining my school"),
-      h("button", { class: "btn", type: "button", onclick: () => parentForm() }, "I am a parent or student"),
+      roleCard("school", "Register a school", "You run the school and will set up classes and approve teachers.", () => adminForm()),
+      roleCard("teacher", "Join as a teacher", "Join your school. Your admin approves you before you see anything.", () => teacherForm()),
+      roleCard("child", "Parent access", "Link your child with the admission number and access code from the school.", () => parentForm()),
       h("button", { class: "btn btn-quiet", type: "button", onclick: () => signOut(auth) }, "Log out"))));
   const personal = (nameHint = "Surname first, e.g. ADEBAYO Temitope") => {
     const name = input({ id: "pn", placeholder: nameHint, autocomplete: "name" }); const phone = input({ id: "pp", type: "tel", placeholder: "08031234567 or +2348031234567", autocomplete: "tel" }); const dob = dateSelect({ id: "pd", label: "Date of birth", from: new Date().getFullYear() - 80, to: new Date().getFullYear() - 16 });

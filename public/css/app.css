@@ -551,3 +551,37 @@ h2.inline{display:inline;margin:0 0 0 var(--space-3)}
 .wseg{min-width:0;height:100%}.w-a{background:var(--c0)}.w-b{background:var(--c3)}.w-c{background:var(--c2)}.w-e{background:var(--c1)}
 .wbar+.hint{font-weight:600}.bad .hint{color:var(--error)}
 .gprev{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-2) 0 var(--space-3)}
+
+/* Scores: status pills */
+.pills{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.pills button{min-height:36px;padding:0 var(--space-3);border:1px solid var(--border-strong);border-radius:var(--radius-pill);background:var(--surface);color:var(--text-2);font:600 var(--step--1)/1 var(--font-body);cursor:pointer}
+.pills button b{font-variant-numeric:tabular-nums;margin-left:2px}
+.pills button[aria-checked=true]{background:var(--primary-soft);border-color:var(--primary);color:var(--primary-strong)}
+
+/* Attendance: sticky progress; toast action */
+.reg-progress{position:sticky;top:3.75rem;z-index:var(--z-sticky);margin:0 0 var(--space-3);padding:var(--space-2) var(--space-3);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:var(--step--1);font-variant-numeric:tabular-nums}
+.toast-act{margin-left:var(--space-3);min-height:32px;padding:0 var(--space-3);border:1px solid currentColor;border-radius:var(--radius-sm);background:transparent;color:inherit;font:700 var(--step--1)/1 var(--font-body);cursor:pointer}
+
+/* Step indicator, role cards */
+.stepper{list-style:none;display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);margin:0 0 var(--space-4);padding:0;font-size:var(--step--1);font-weight:600;color:var(--text-muted)}
+.stepper li{display:flex;align-items:center;gap:var(--space-2)}
+.stepper li::before{content:attr(data-n);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--surface-3);color:var(--text-muted);font-size:var(--step--2);font-weight:800;font-variant-numeric:tabular-nums}
+.stepper li[data-state=done]{color:var(--text-2)}.stepper li[data-state=done]::before{content:"\2713";background:var(--success);color:#fff}
+.stepper li[data-state=now]{color:var(--primary)}.stepper li[data-state=now]::before{background:var(--primary);color:var(--on-primary)}
+.rolecard{display:flex;align-items:center;gap:var(--space-4);width:100%;min-height:72px;padding:var(--space-3) var(--space-4);border:1px solid var(--border-strong);border-radius:var(--radius-md);background:var(--surface);color:var(--text);text-align:left;cursor:pointer;font:inherit}
+.rolecard:hover{border-color:var(--primary);background:var(--primary-softer)}
+.rolecard .rc-ic{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:var(--radius-sm);background:var(--primary-soft);color:var(--primary)}
+.rolecard strong{display:block}.rolecard small{display:block;color:var(--text-muted);font-weight:400}
+
+/* Setup tabs and row builders */
+.setup-tabs{display:flex;gap:var(--space-2);overflow-x:auto;margin:0 0 var(--space-4);padding-bottom:var(--space-1)}
+.setup-tabs button{flex:none;min-height:44px;padding:0 var(--space-4);border:1px solid var(--border-strong);border-radius:var(--radius-pill);background:var(--surface);color:var(--text-2);font:600 var(--step--1)/1 var(--font-body);cursor:pointer;white-space:nowrap}
+.setup-tabs button[aria-selected=true]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.lb-rows{display:grid;gap:var(--space-2);margin-bottom:var(--space-2)}
+.lb-row{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center}
+.lb-row input{flex:1 1 8rem;min-width:0}.lb-row input.lb-n{flex:0 0 5.5rem}.lb-row input.lb-g{flex:0 0 5rem}
+.chips-edit{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-bottom:var(--space-2)}
+.chip-e{display:inline-flex;align-items:center;gap:var(--space-1);padding:2px 4px 2px var(--space-3);border-radius:var(--radius-pill);background:var(--primary-soft);color:var(--primary-strong);font-weight:600;font-size:var(--step--1)}
+.chip-e button{min-width:32px;min-height:32px;border:0;background:transparent;color:inherit;font-size:1.1rem;cursor:pointer;border-radius:50%}
+.chip-add{display:flex;gap:var(--space-2);margin-bottom:var(--space-2)}.chip-add input{flex:1;min-width:0}
+.sugg{display:flex;flex-wrap:wrap;gap:var(--space-1)}
