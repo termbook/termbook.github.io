@@ -6,6 +6,7 @@
 
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
+<script src="/js/theme.js"></script>
 <link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/base.css"><link rel="stylesheet" href="/css/app.css">
 <title>Termbook</title>
 </head>
@@ -26,6 +27,7 @@
         <div class="top-title"><span class="top-crumb" id="school-name"></span><strong id="page-title"></strong></div>
       </div>
       <div class="top-actions">
+        <button class="btn btn-sm btn-ghost btn-icon" id="theme" type="button" aria-label="Switch to dark theme" aria-pressed="false"></button>
         <span class="netdot" id="net" role="status" aria-label="Online"><i></i><span>Online</span></span>
         <button class="btn btn-sm btn-ghost" id="signout" type="button" hidden>Log out</button>
       </div>

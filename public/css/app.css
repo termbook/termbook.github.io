@@ -538,3 +538,16 @@ h2.inline{display:inline;margin:0 0 0 var(--space-3)}
 .main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 @media (min-width:900px){.main{padding-bottom:0}}
 @media (max-width:720px){.row-card>.stack-row{gap:6px}.row-card>.stack-row .btn{min-height:34px;padding:0 var(--space-3);font-size:var(--step--1)}.row-card{gap:var(--space-2)}}
+
+/* Rank badges (replace emoji medals) and empty-state icon */
+.medal{display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:#8A6100;color:#fff;font-weight:800;font-size:.8rem;font-variant-numeric:tabular-nums}
+.medal.m2{background:#5E6582}.medal.m3{background:#8F5424}
+.pod-medal .medal{width:2rem;height:2rem;font-size:1rem}
+.empty-ic{display:inline-grid;place-items:center;width:3rem;height:3rem;border-radius:50%;background:var(--primary-soft);color:var(--primary);margin-bottom:var(--space-3)}
+.empty-ic .ic{width:24px;height:24px}
+
+/* Setup: weight balance bar and grade preview */
+.wbar{display:flex;gap:2px;height:10px;border-radius:var(--radius-pill);overflow:hidden;background:var(--surface-3);margin:var(--space-2) 0}
+.wseg{min-width:0;height:100%}.w-a{background:var(--c0)}.w-b{background:var(--c3)}.w-c{background:var(--c2)}.w-e{background:var(--c1)}
+.wbar+.hint{font-weight:600}.bad .hint{color:var(--error)}
+.gprev{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-2) 0 var(--space-3)}

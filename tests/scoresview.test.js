@@ -41,5 +41,5 @@ it("choose a class, then a subject of that class; tap a student to open the entr
   [...dlg2.querySelectorAll("button")].find((b) => b.textContent === "Save").click(); await tick(700);
   expect(document.querySelector("dialog.sheet-dlg")).toBeNull(); expect(saved.length).toBeGreaterThan(4);       // saved without pressing anything
   host.querySelectorAll(".subtabs button")[1].click(); await tick();
-  const trs = [...host.querySelectorAll(".results tbody tr")]; expect(trs[0].querySelector("th").textContent).toBe("ADE BOLA"); expect(trs[0].querySelector(".posc").textContent).toContain("🥇");
+  const trs = [...host.querySelectorAll(".results tbody tr")]; expect(trs[0].querySelector("th").textContent).toBe("ADE BOLA"); expect(trs[0].querySelector(".posc").textContent).toContain("1");
 });
