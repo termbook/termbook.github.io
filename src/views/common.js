@@ -72,3 +72,43 @@ export const friendlyAuthError = (e) => ({
   "auth/invalid-api-key": "The Firebase API key is wrong or restricted. See Common errors in FIREBASE_LOGIN_SETUP.md.", "auth/network-request-failed": "No internet connection. Check your data and try again.",
   "permission-denied": "You do not have permission to do that.",
 }[e?.code] || e?.message || "Something went wrong. Try again.");
+
+const splitLines = (t) => String(t || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+/**
+ * Row editor that reads and writes the same one-line-per-row text the app already stores
+ * (for example "70 | A | Distinction"). The returned element has a `value` property like a textarea,
+ * so saving code is unchanged. cols: [{ key, label, type, cls }]. toRow(line) -> object. fromRow(object) -> line or null.
+ */
+export function lineBuilder({ label, cols, toRow, fromRow, addLabel, initial }) {
+  const list = h("div", { class: "lb-rows" }); const el = h("div", { class: "lb", role: "group", "aria-label": label });
+  const notify = () => el.dispatchEvent(new Event("input"));
+  const addRow = (obj = {}) => {
+    const inputs = cols.map((c) => h("input", { type: c.type === "number" ? "number" : "text", inputmode: c.type === "number" ? "numeric" : null, class: c.cls || "", placeholder: c.label, "aria-label": `${label}: ${c.label}`, value: obj[c.key] ?? "" }));
+    const row = h("div", { class: "lb-row" }, inputs, h("button", { class: "btn btn-sm btn-quiet", type: "button", "aria-label": `Remove this ${label.toLowerCase()} row`, onclick: () => { row.remove(); notify(); } }, "Remove"));
+    row._get = () => Object.fromEntries(cols.map((c, i) => [c.key, inputs[i].value])); list.append(row); return row;
+  };
+  el.append(list, h("button", { class: "btn btn-sm", type: "button", onclick: () => { addRow().querySelector("input").focus(); notify(); } }, addLabel));
+  Object.defineProperty(el, "value", {
+    get: () => [...list.children].map((r) => fromRow(r._get())).filter(Boolean).join("\n"),
+    set: (v) => { list.replaceChildren(); splitLines(v).forEach((l) => addRow(toRow(l))); notify(); },
+  });
+  list.replaceChildren(); splitLines(initial).forEach((l) => addRow(toRow(l)));
+  return el;
+}
+
+export const SUBJECT_SUGGESTIONS = ["Mathematics", "English Language", "Civic Education", "Biology", "Chemistry", "Physics", "Economics", "Government", "Literature in English", "Geography", "Basic Science", "Basic Technology", "Agricultural Science", "Computer Studies", "Christian Religious Studies", "Islamic Studies", "Yoruba", "Business Studies", "Social Studies", "Financial Accounting", "Commerce", "Further Mathematics", "Home Economics", "Physical and Health Education"];
+/** Removable subject chips with a quick-add box. Its `value` is one subject per line, like the textarea it replaces. */
+export function chipPicker({ label, initial = [], suggestions = SUBJECT_SUGGESTIONS }) {
+  let items = [...new Set(initial)]; const chips = h("div", { class: "chips-edit" }); const sugg = h("div", { class: "sugg", "aria-label": `Suggested ${label}` });
+  const inp = h("input", { type: "text", placeholder: "Add a subject and press Enter", "aria-label": `Add to ${label}` }); const el = h("div", { class: "chippick", role: "group", "aria-label": label });
+  const draw = () => {
+    chips.replaceChildren(...items.map((x) => h("span", { class: "chip-e" }, x, h("button", { type: "button", "aria-label": `Remove ${x}`, onclick: () => { items = items.filter((y) => y !== x); draw(); } }, "×"))), items.length ? null : h("span", { class: "hint" }, "No subjects yet."));
+    sugg.replaceChildren(...suggestions.filter((x) => !items.includes(x)).slice(0, 12).map((x) => h("button", { class: "btn btn-sm btn-quiet", type: "button", onclick: () => { items.push(x); draw(); } }, `+ ${x}`)));
+    el.dispatchEvent(new Event("input"));
+  };
+  const add = () => { const v = inp.value.trim(); if (v && !items.some((x) => x.toLowerCase() === v.toLowerCase())) items.push(v); inp.value = ""; draw(); inp.focus(); };
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); add(); } });
+  el.append(chips, h("div", { class: "chip-add" }, inp, h("button", { class: "btn btn-sm", type: "button", onclick: add }, "Add")), sugg);
+  Object.defineProperty(el, "value", { get: () => items.join("\n"), set: (v) => { items = [...new Set(splitLines(v))]; draw(); } });
+  draw(); return el;
+}

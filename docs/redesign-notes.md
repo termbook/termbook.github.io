@@ -55,16 +55,28 @@ Lighthouse runs, screen-reader passes, real-device low-end Android timing, and `
 ## Deliberately not changed
 Scoring, ranking, grade logic, attendance, report-card builder and print layout, release rules, import validation, `firestore.rules`, `CONSENT_VERSION`, hash routes, role navigation.
 
-## Not done (for a follow-up or owner decision)
-- Setup stepper, full grade-boundary row builder, subject chip picker and comment-band builder (the textarea formats are still the source of truth; only the previews above were added).
-- Onboarding role cards, waiting-screen status steps, attendance sticky progress and undo, scores status filter pills, score-import stepper, parent-home reshuffle, per-role "today" home, progress chart table toggles, reduced-motion feedback animations.
-- Merging the compact override layer in `app.css` (risky without visual regression tests).
-- In-site help pages from `docs/`, expanded sitemap, tightened Lighthouse thresholds.
-- Lighthouse, screen-reader, real-device and timing comparisons; `npm run test:rules` (no emulator here). Headless Chrome screenshots of the landing page at 360 and 1280 px were checked by eye and showed no CSP errors.
+## Second pass (everything else that was practical)
+- **Setup** is now six tabs (School, Classes, Term, Grading, Report card, Records), each saving on its own. Grade boundaries use a row builder (mark, grade, meaning, remark) with an "Use Oyo State defaults" button and the live chip preview. Subjects use removable chips with a quick-add box and common Nigerian subject suggestions. Tutor and principal comment bands use `[from %] [comment]` rows. All of these read and write the exact same one-line-per-row text as before (`lineBuilder` and `chipPicker` expose a `value` like a textarea), so saving, validation and stored data are unchanged. Covered by `tests/builders.test.js`.
+- **Onboarding**: three icon cards with one-line subtitles. **Waiting screen**: a three-step status for pending teachers ("Account created, Waiting for approval, Full access").
+- **Attendance**: "Mark all present", sticky "N of M students marked", and an Undo toast after All AM, All PM, Mark all present and Clear day. The weekly and term tabs already gave the weekly summary.
+- **Scores**: status filter pills (All, Not scored, Partial, Complete) with counts; when a typed mark is above the maximum the app still caps it (existing behaviour, unchanged) but now says so in a message instead of doing it silently.
+- **Score import**: step indicator (Download template, Upload file, Preview, Confirm) at the top of the preview dialog.
+- **Parent**: the child header shows how many report cards have been released.
+- **Admin overview**: setup checklist (classes and subjects, term start date, students, approved teachers) and a pending-approvals note.
+- **Offline label** in the top bar now reads "Offline: saved on device".
+- **Help pages**: `scripts/build-help.mjs` renders the three guides to `public/help/` (run automatically before `npm run build`), linked from the landing footer and listed in `sitemap.xml`. Same CSP as the landing page.
+- **Lighthouse**: warning-level thresholds added (they report, they do not fail CI).
+- **Tests**: 110 now pass (new: builders, landing demo behaviour, strict-CSP check on the landing HTML).
+
+## Still not done, and why
+- Merging the compact override layer in `app.css`: needs visual regression testing I cannot run here; the rule order is documented above.
+- Step indicator inside the admin and teacher registration forms: each is a single-page form, so a stepper would misstate progress.
+- Teacher "today" home, progress-chart table toggles (charts already have "Show the numbers"), skeleton and optimistic-update changes, View Transitions, tick and ring feedback animations.
+- Real-device checks, Lighthouse runs, screen-reader pass, tap and second timing, `npm run test:rules`.
 
 ## Open questions (defaults used)
 1. Dark theme: added behind a toggle, light default.
-2. Guides as in-site pages: not done.
+2. Guides as in-site pages: done (generated from `docs/`).
 3. Legal wording and a support email: still pending; contact placeholder left in `privacy.html`.
 4. Screenshots or logos: none used.
 5. "Publish" vs "Release": the app and docs say "publish", the README says "released". Left as is.

@@ -13,10 +13,10 @@ export function h(tag, props, ...kids) {
   return el;
 }
 export const mount = (host, ...kids) => host.replaceChildren(...kids.flat(Infinity).filter(Boolean));
-export function toast(msg, kind = "ok") {
+export function toast(msg, kind = "ok", action) {
   let box = document.getElementById("toasts");
   if (!box) { box = h("div", { id: "toasts", role: "status", "aria-live": "polite", class: "toasts" }); document.body.append(box); }
-  const t = h("div", { class: `toast toast-${kind}` }, msg); box.append(t); setTimeout(() => t.remove(), 4000);
+  const t = h("div", { class: `toast toast-${kind}` }, msg, action ? h("button", { class: "toast-act", type: "button", onclick: () => { action.onclick(); t.remove(); } }, action.label) : null); box.append(t); setTimeout(() => t.remove(), action ? 8000 : 4000);
 }
 /** Accessible confirm dialog using <dialog>. Resolves true/false. */
 export function confirmDialog({ title, body, confirmLabel = "Confirm", danger = false }) {
@@ -50,3 +50,5 @@ export const initials = (n) => { const p = String(n).trim().split(/\s+/); return
 export const pageHead = (title, sub, ...actions) => h("header", { class: "page-head" }, h("div", { class: "ph-text" }, h("h1", {}, title), sub ? h("p", { class: "ph-sub" }, sub) : null), actions.flat().filter(Boolean).length ? h("div", { class: "ph-actions" }, actions) : null);
 /** A titled panel for grouping content on dashboards. */
 export const panel = (title, sub, ...kids) => h("section", { class: "panel" }, title ? h("div", { class: "panel-h" }, h("h2", {}, title), sub ? h("p", { class: "hint" }, sub) : null) : null, kids);
+/** Step indicator. current is the zero-based index of the step the person is on; earlier steps show as done. */
+export const steps = (labels, current) => h("ol", { class: "stepper", "aria-label": "Progress" }, labels.map((l, i) => h("li", { "data-n": String(i + 1), "data-state": i < current ? "done" : i === current ? "now" : "todo", "aria-current": i === current ? "step" : null }, l)));

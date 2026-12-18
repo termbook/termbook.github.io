@@ -1,4 +1,4 @@
-import { h, toast, formDialog } from "../lib/dom.js";
+import { h, toast, formDialog, steps } from "../lib/dom.js";
 import { state } from "../lib/store.js";
 import { saveCell } from "../lib/data.js";
 import { readStudentFile } from "../lib/students.js";
@@ -24,7 +24,7 @@ export async function importScores({ file, roster, cls, arm, subject, classKey, 
         close("ok"); toast(`Scores imported for ${done} students`); onDone?.();
       } catch (e) { toast(friendlyAuthError(e), "error"); msg.textContent = `Stopped after ${done} students. Nothing is lost: you can run the import again.`; go.disabled = false; }
     } }, "Import and replace");
-    return h("div", {},
+    return h("div", {}, steps(["Download template", "Upload file", "Preview", "Confirm"], 2),
       h("p", {}, todo.length ? `${todo.length} student${todo.length === 1 ? "" : "s"} will get scores for ${subject}, ${LBL[term]}. Scores already entered in the columns of the file are replaced; blank cells change nothing.` : "No students could be matched, so nothing will be imported."),
       other ? h("p", { class: "hint" }, `${other} row${other === 1 ? "" : "s"} for other classes or arms were skipped.`) : null,
       list("Names not found in this class (add the student first, or fix the spelling):", missing),

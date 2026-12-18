@@ -32,7 +32,7 @@ export async function scoresView(host) {
   const classKeys = [...new Set(options.map((o) => o.key))]; const subjectsOf = (key) => [...new Set(options.filter((o) => o.key === key).map((o) => o.subject))];
   let cur = { key: classKeys.includes(localStorage.getItem("tb-score-class")) ? localStorage.getItem("tb-score-class") : classKeys[0] };
   cur.subject = subjectsOf(cur.key).includes(localStorage.getItem("tb-score-subject")) ? localStorage.getItem("tb-score-subject") : subjectsOf(cur.key)[0];
-  const ui = { tab: "scores", term: s.current.term, q: "", sex: "all", todo: false, view: "term" }; const body = h("div", {}); let roster = null, sheet = null; const saved = h("span", { class: "chip", role: "status" }, "Saved ✓");
+  const ui = { tab: "scores", term: s.current.term, q: "", sex: "all", status: "all", view: "term" }; const body = h("div", {}); let roster = null, sheet = null; const saved = h("span", { class: "chip", role: "status" }, "Saved ✓");
   const store = () => { localStorage.setItem("tb-score-class", cur.key); localStorage.setItem("tb-score-subject", cur.subject); };
   const chipRow = (label, opts, current, onPick) => h("div", { class: "chiprow" }, h("span", { class: "chiplabel" }, label), h("div", { class: "chips", role: "tablist", "aria-label": label }, opts.map(([v, l]) => h("button", { type: "button", role: "tab", "data-v": v, "aria-selected": String(v === current), onclick: () => onPick(v) }, l))));
   const pickers = h("div", { class: "pickers2" });
@@ -81,8 +81,11 @@ export async function scoresView(host) {
         h("span", { class: "avatar", "aria-hidden": "true" }, initials(stu.n)), h("span", { class: "who" }, h("strong", {}, stu.n), stu.r ? h("span", { class: "tag tag-warn" }, "Repeater") : null, sub), h("span", { class: "res" }, total, gr), h("span", { class: "chev", "aria-hidden": "true" }, "›"));
       rows.set(stu.id, { row, total, grade: gr, sub }); return row;
     };
-    const unscored = (stu) => !calc(c, ui.term, stu.id, w);
-    const vis = (stu) => (!q || stu.n.toLowerCase().includes(q)) && (ui.sex === "all" || (ui.sex === "M" ? stu.s === "M" : stu.s === "F")) && (!ui.todo || unscored(stu));
+    const stateOf = (stu) => { const n = mainFilled(stu.id); return n === 0 ? "none" : n === 4 ? "done" : "part"; };
+    const statusOk = (stu) => ui.status === "all" || stateOf(stu) === ui.status;
+    const counts = { all: 0, none: 0, part: 0, done: 0 }; students(c).forEach((stu) => { counts.all++; counts[stateOf(stu)]++; });
+    const pills = h("div", { class: "pills", role: "radiogroup", "aria-label": "Scoring status" }, [["all", "All"], ["none", "Not scored"], ["part", "Partial"], ["done", "Complete"]].map(([v, l]) => h("button", { type: "button", role: "radio", "aria-checked": String(ui.status === v), onclick: () => { ui.status = v; scoresTab(); } }, `${l} `, h("b", {}, counts[v]))));
+    const vis = (stu) => (!q || stu.n.toLowerCase().includes(q)) && (ui.sex === "all" || (ui.sex === "M" ? stu.s === "M" : stu.s === "F")) && statusOk(stu);
     const seg = (label, v) => h("button", { type: "button", role: "radio", "aria-checked": String(ui.sex === v), onclick: () => { ui.sex = v; scoresTab(); } }, label);
     const sections = groups(c).map(([label, list]) => { const l = list.filter(vis); order = order.concat(l.map((x) => x.id)); return l.length ? [h("h2", { class: "sec" }, label, h("span", { class: "count" }, l.length)), h("div", { class: "slist" }, l.map(rowFor))] : null; });
 
@@ -94,7 +97,7 @@ export async function scoresView(host) {
       const refreshLive = () => { const x = calc(model(), ui.term, id, w); mount(live, h("div", { class: "live-t" }, h("span", { class: "live-l" }, "Total"), h("strong", {}, x ? String(x.t) : "–"), x ? h("span", { class: `gchip ${gcls(grade(x.t, grades))}` }, grade(x.t, grades)) : null), h("div", { class: "kpi-bar" }, h("span", { class: `kpi-fill p${Math.round(((x?.t || 0) / 100) * 20) * 5}` }))); };
       const mk = (k, label) => { const max = w[k]; const v = sheet?.scores?.[term]?.[id]?.[k];
         const inp = h("input", { type: "number", inputmode: "decimal", min: 0, max, step: "any", value: v ?? "", "data-k": k, placeholder: "–", id: `e_${k}`, "aria-label": `${label} out of ${max}` });
-        inp.addEventListener("input", () => { let val = inp.value; if (val !== "") { const n = Math.min(max, Math.max(0, +val)); if (n !== +val) { val = String(n); inp.value = val; } } const row = ((sheet ||= { subject: cur.subject, scores: {} }).scores[term] ||= {}); const r = (row[id] ||= {}); if (val === "") delete r[k]; else r[k] = +val; if (!Object.keys(r).length) delete row[id]; refreshRow(id); refreshLive(); queueSave(id, k, val); });
+        inp.addEventListener("input", () => { let val = inp.value; if (val !== "") { const n = Math.min(max, Math.max(0, +val)); if (n !== +val) { val = String(n); inp.value = val; toast(`${label} is out of ${max}, so the highest mark you can enter is ${max}.`, "error"); } } const row = ((sheet ||= { subject: cur.subject, scores: {} }).scores[term] ||= {}); const r = (row[id] ||= {}); if (val === "") delete r[k]; else r[k] = +val; if (!Object.keys(r).length) delete row[id]; refreshRow(id); refreshLive(); queueSave(id, k, val); });
         inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const at = inputs.indexOf(inp); if (inputs[at + 1]) inputs[at + 1].focus(); else go(1); } });
         inp.addEventListener("focus", () => inp.select()); inputs.push(inp);
         return h("label", { class: "bigf", for: `e_${k}` }, h("span", {}, label, h("small", {}, ` /${max}`)), inp); };
@@ -112,7 +115,7 @@ export async function scoresView(host) {
       h("div", { class: "kpis compact" }, h("div", { class: "kpi" }, h("div", { class: "kpi-l" }, "Scored"), h("div", {}, kScored, progress)), h("div", { class: "kpi" }, h("div", { class: "kpi-l" }, "Average"), kAvg), h("div", { class: "kpi" }, h("div", { class: "kpi-l" }, "Highest"), kHigh), h("div", { class: "kpi" }, h("div", { class: "kpi-l" }, "Lowest"), kLow)), dist,
       h("div", { class: "filters sticky-f" }, h("input", { type: "search", placeholder: "Find a student", "aria-label": "Find a student", value: ui.q, oninput: (e) => { ui.q = e.target.value; const p = e.target.selectionStart; scoresTab(); const n = body.querySelector("input[type=search]"); n.focus(); n.setSelectionRange(p, p); } }),
         h("div", { class: "seg", role: "radiogroup", "aria-label": "Show" }, seg("All", "all"), seg("Male", "M"), seg("Female", "F")),
-        h("label", { class: "chk" }, h("input", { type: "checkbox", checked: ui.todo, onchange: (e) => { ui.todo = e.target.checked; scoresTab(); } }), "Not scored yet")),
+        pills),
       sections.flat().length ? sections : empty("No students to show", "Change the search or filters."));
     summary();
   }

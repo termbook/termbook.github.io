@@ -80,7 +80,7 @@ function initTheme() {
 async function boot() {
   initTheme();
   $("#signout").addEventListener("click", () => signOut(auth));
-  const net = () => { const on = navigator.onLine; $("#net").dataset.offline = on ? "" : "1"; $("#net").setAttribute("aria-label", on ? "Online" : "Offline: changes are saved on this device and sync later"); $("#net span").textContent = on ? "Online" : "Offline"; }; addEventListener("online", net); addEventListener("offline", net); net();
+  const net = () => { const on = navigator.onLine; $("#net").dataset.offline = on ? "" : "1"; $("#net").setAttribute("aria-label", on ? "Online" : "Offline: changes are saved on this device and sync later"); $("#net").title = on ? "Online" : "Offline. Changes are saved on this device and sync later."; $("#net span").textContent = on ? "Online" : "Offline: saved on device"; }; addEventListener("online", net); addEventListener("offline", net); net();
   addEventListener("scroll", () => shell.classList.toggle("scrolled", window.scrollY > 4), { passive: true });
   if (!configured) { setBare(true); return mount(view, h("div", { class: "card authcard" }, h("h1", {}, "Not connected yet"), h("p", {}, "This copy of Termbook has no Firebase settings. Follow docs/FIREBASE_LOGIN_SETUP.md, add the six repository secrets, then run the deployment again."))); }
   addEventListener("hashchange", route);
