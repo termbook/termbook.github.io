@@ -1,8 +1,9 @@
-import { h, mount, toast, empty, skeleton, downloadCsv, initials, confirmDialog } from "../lib/dom.js";
+import { h, mount, toast, empty, skeleton, downloadCsv, initials, confirmDialog, formDialog } from "../lib/dom.js";
 import { state, roleOf } from "../lib/store.js";
 import { watchStudents, watchAttendance, saveAttendanceDay, watchHolidays, addHoliday, removeHoliday, loadTerm, nationalHolidays, syncStudentAttendance, marksMask, watchAbsenceNotes } from "../lib/data.js";
 import { classPicker, classLabel, input, select, friendlyAuthError } from "./common.js";
-import { isEnrolled } from "../lib/students.js";
+import { isEnrolled, readStudentFile } from "../lib/students.js";
+import { parseDailyMarks, planDailyImport } from "../lib/attendanceImport.js";
 import { SESSIONS, schoolDaysUpTo, dstr, parseD, addDays, todayStr, weekDates, currentWeekIndex, weekSummary, termSummary, sortStudents, dayPoints, isWeekend } from "../lib/attendance.js";
 import { showDate, showLong } from "../lib/dates.js";
 import { dateSelect } from "../lib/datepick.js";
@@ -98,6 +99,41 @@ export async function attendanceView(host, tab = "register") {
       h("div", { class: "stats" }, h("div", { class: "stat" }, h("div", { class: "v" }, sum.schoolDays), h("div", { class: "l" }, "School days")), h("div", { class: "stat" }, h("div", { class: "v" }, sum.pct.toFixed(1) + "%"), h("div", { class: "l" }, "Week attendance"))),
       h("div", { class: "toolbar" }, h("h2", {}, "Per student"), h("button", { class: "btn btn-sm", onclick: () => downloadCsv(`week-${ui.week}-attendance.csv`, csv) }, "Export CSV")), grp("M", "Males"), grp("F", "Females"));
   }
+  /** Admin tool: loads a daily marks file from the older attendance app into this class's register. Existing days are never overwritten. */
+  function importDialog(st) {
+    formDialog("Import daily marks", (close) => {
+      const out = h("div", { role: "status" }); const file = h("input", { type: "file", accept: ".csv,.xlsx,.xls", "aria-label": "Daily marks file" }); const go = h("button", { class: "btn btn-primary", type: "button", disabled: true }, "Import");
+      let plan = null;
+      file.onchange = async () => {
+        plan = null; go.disabled = true; if (!file.files[0]) return;
+        try {
+          const parsed = parseDailyMarks(await readStudentFile(file.files[0]));
+          if (parsed.error) return mount(out, h("p", { class: "banner banner-err" }, parsed.error));
+          plan = planDailyImport({ parsed, roster: st, existing: { att: data.att, hol: data.hol }, termStart, weeks });
+          const sk = plan.skipped;
+          mount(out, h("p", {}, `Class: ${classLabel(ui.key)} · ${s.current.session}, ${["", "1st", "2nd", "3rd"][s.current.term]} term.`),
+            h("ul", {}, h("li", {}, `${plan.matched} of ${plan.rosterSize} students found in the file.`), h("li", {}, `${plan.dates.length} school days will be added${plan.dates.length ? ` (${plan.dates[0]} to ${plan.dates[plan.dates.length - 1]})` : ""}.`), h("li", {}, `${plan.holidays.length} holidays will be added.`),
+              sk.existing.length ? h("li", {}, `${sk.existing.length} days already have marks and are left as they are.`) : null, sk.outside.length ? h("li", {}, `${sk.outside.length} days are outside the term, on weekends or have no marks, and are skipped.`) : null, parsed.bad ? h("li", {}, `${parsed.bad} unreadable rows were ignored.`) : null),
+            plan.unmatched.length ? h("p", { class: "banner banner-info" }, `Not found in this class, so not imported: ${plan.unmatched.join(", ")}.`) : null);
+          go.disabled = !plan.dates.length && !plan.holidays.length;
+        } catch (e) { mount(out, h("p", { class: "banner banner-err" }, `Could not read the file: ${friendlyAuthError(e)}`)); }
+      };
+      go.onclick = async () => {
+        if (!plan) return; file.disabled = go.disabled = true; let done = 0;
+        try {
+          const hol = { ...data.hol }; for (const x of plan.holidays) { await addHoliday(x.date, x.label); hol[x.date] = { label: x.label }; }
+          const openDays = schoolDaysUpTo(termStart, weeks, hol, todayStr()); const meta = { session: s.current.session, term: s.current.term, class: ui.key.split("|")[0], arm: ui.key.split("|")[1] };
+          for (const date of plan.dates) {
+            await saveAttendanceDay(ui.key, date, plan.newDays[date], meta);
+            await syncStudentAttendance({ session: s.current.session, term: s.current.term, key: ui.key, date, changes: Object.entries(plan.newDays[date]).map(([studentId, m]) => ({ studentId, mask: marksMask(m) })), openDays });
+            done++; mount(out, h("p", {}, `Importing… ${done} of ${plan.dates.length} days`));
+          }
+          mount(out, h("p", { class: "banner banner-info" }, `Done. ${done} days and ${plan.holidays.length} holidays imported.`)); toast("Attendance imported"); go.hidden = true;
+        } catch (e) { mount(out, h("p", { class: "banner banner-err" }, `Stopped after ${done} days: ${friendlyAuthError(e)}. Choose the file again and import; days already saved are skipped.`)); file.disabled = false; }
+      };
+      return h("div", {}, h("p", {}, "Choose the daily marks file exported from the older attendance app. Students are matched by name within this class."), file, out, h("div", { class: "stack-row" }, go, h("button", { class: "btn btn-quiet", type: "button", onclick: () => close() }, "Close")));
+    });
+  }
   function termTab(st) {
     const t = termSummary({ students: st, attendance: data.att, holidays: data.hol, termStart, weeks, today: todayStr(), atRiskBelow: atRisk }); const csv = [["#", "Gender", "Name", "Marks", "Max", "Percent"]];
     // Males and females are listed separately, each with its own total.
@@ -108,7 +144,7 @@ export async function attendanceView(host, tab = "register") {
     };
     const males = grp("M", "Males"), females = grp("F", "Females");
     mount(body, h("div", { class: "stats" }, h("div", { class: "stat" }, h("div", { class: "v" }, t.schoolDays), h("div", { class: "l" }, "School days")), h("div", { class: "stat" }, h("div", { class: "v" }, t.grandPct.toFixed(0) + "%"), h("div", { class: "l" }, "Class average")), h("div", { class: "stat" }, h("div", { class: "v" }, t.atRisk), h("div", { class: "l" }, `Below ${atRisk}%`))),
-      h("p", { class: "muted" }, `School days so far: ${t.schoolDays} (weekends and holidays excluded, future dates not counted).`), h("div", { class: "toolbar" }, h("button", { class: "btn btn-sm", onclick: () => downloadCsv("term-attendance.csv", csv) }, "Export CSV")),
+      h("p", { class: "muted" }, `School days so far: ${t.schoolDays} (weekends and holidays excluded, future dates not counted).`), h("div", { class: "toolbar" }, h("button", { class: "btn btn-sm", onclick: () => downloadCsv("term-attendance.csv", csv) }, "Export CSV"), admin ? h("button", { class: "btn btn-sm", onclick: () => importDialog(st) }, "Import daily marks") : null),
       males, females);
   }
   load();
