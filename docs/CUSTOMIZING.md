@@ -10,4 +10,4 @@
 | Score weights and grade boundaries | In the app: **Setup > Scoring** (school admin) | Change before scoring starts. Defaults are in `src/lib/scores.js`. |
 | Default classes, arms and subjects | `src/lib/data.js` (`DEFAULT_STRUCTURE`) | Schools edit theirs in **Setup**. |
 | Nigerian states and local governments | `public/data/ng-states-lgas.json` | Counts are checked by a test (774 local governments). |
-| Draft privacy and terms | `public/privacy.html`, `public/terms.html` | Have a lawyer review before relying on them. |
+| Privacy and terms | `public/privacy.html`, `public/terms.html` | Have a lawyer review before relying on them. |

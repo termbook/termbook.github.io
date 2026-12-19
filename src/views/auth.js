@@ -7,10 +7,10 @@ import { registerAdmin, registerTeacher, registerParent, publicSchools, DEFAULT_
 import { validPhone } from "../lib/dates.js";
 import { dateSelect } from "../lib/datepick.js";
 
-const CONSENT_VERSION = "draft-1";
+const CONSENT_VERSION = "v1";
 const card = (...k) => h("div", { class: "card authcard" }, h("div", { class: "auth-brand" }, h("img", { src: "/assets/icons/logo.svg", width: 40, height: 40, alt: "" }), h("span", {}, "Termbook")), ...k);
 const consentBox = () => h("label", { class: "chk consent" }, h("input", { type: "checkbox", id: "consent" }),
-  h("span", {}, "I have read the ", h("a", { href: "/privacy.html", target: "_blank", rel: "noopener" }, "privacy notice (draft)"), " and agree that Termbook may process this information to run the service, in line with the Nigeria Data Protection Act 2023."));
+  h("span", {}, "I have read the ", h("a", { href: "/privacy.html", target: "_blank", rel: "noopener" }, "privacy notice"), " and agree that Termbook may process this information to run the service, in line with the Nigeria Data Protection Act 2023."));
 
 export function authView(kind) {
   const isLogin = kind === "login";

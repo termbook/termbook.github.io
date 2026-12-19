@@ -83,3 +83,10 @@ Scoring, ranking, grade logic, attendance, report-card builder and print layout,
 6. Other report-card layouts: untouched.
 7. Pending admins already can set up before verification (the app allows it).
 8. Young Serif: not loaded anywhere; the README line should be corrected.
+
+## Third pass (owner decisions applied)
+- **Privacy and terms approved by the owner.** Removed every "(draft)" label (landing footer and link, page titles), the "Draft for legal review" banner and the "(draft)" in the consent label. Support email `techbasengr@gmail.com` now fills the contact placeholder in the privacy notice. `CONSENT_VERSION` moved from `"draft-1"` to `"v1"` because the consent wording changed; it is only stored with new sign-ups and never compared, so existing records are unaffected.
+- **Wording:** "publish" is the one term (README now says "publishes the term"). README font line corrected to Plus Jakarta Sans and JetBrains Mono.
+- **Teacher "Today" screen** (`#/teacher`, first teacher nav item): date, school, session and term; the class register for class teachers; report cards for class teachers; the teacher's subjects with a link to Scores. It reads only the teacher's own profile, so no new data access.
+- **Feedback animations** (CSS only, reduced-motion aware): rings sweep in, a tick pops on success toasts, the weight bar eases.
+- **Compact override layer in `app.css`: still not merged.** It needs before and after screenshots of logged-in screens, which cannot be produced without a Firebase backend here. Pending, with the rule order documented above.
