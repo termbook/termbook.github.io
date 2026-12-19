@@ -6,6 +6,7 @@ import { APP_NAME } from "./lib/config.js";
 import { loadProfile, loadSchool, syncPublicDirectory, tryBootstrapOwner } from "./lib/data.js";
 import { icon } from "./lib/icons.js";
 import { authView, forgotView, verifyView, waitingView, onboardingView } from "./views/auth.js";
+import { teacherHomeView } from "./views/teacherHome.js";
 import { overviewView, teachersView, setupView } from "./views/admin.js";
 import { studentsView, stopStudents } from "./views/students.js";
 import { attendanceView, stopAttendance } from "./views/attendance.js";
@@ -22,7 +23,7 @@ const NAV = {
   admin: [["#/admin", "Overview", "home", "School"], ["#/admin/students", "Students", "people", "School"], ["#/admin/teachers", "Teachers", "teacher", "School"],
     ["#/admin/attendance", "Attendance", "check", "Teaching"], ["#/admin/scores", "Scores", "sheet", "Teaching"], ["#/admin/progress", "Progress", "chart", "Teaching"], ["#/admin/reports", "Reports", "report", "Teaching"], ["#/admin/calendar", "Calendar", "calendar", "Teaching"],
     ["#/admin/setup", "Setup", "gear", "Manage"], ["#/admin/audit", "Audit", "log", "Manage"]],
-  teacher: [["#/teacher/attendance", "Attendance", "check", "Teaching"], ["#/teacher/scores", "Scores", "sheet", "Teaching"], ["#/teacher/progress", "Progress", "chart", "Teaching"], ["#/teacher/reports", "Reports", "report", "Teaching"], ["#/teacher/calendar", "Calendar", "calendar", "Teaching"], ["#/teacher/students", "Students", "people", "Class"]],
+  teacher: [["#/teacher", "Today", "home", "Teaching"], ["#/teacher/attendance", "Attendance", "check", "Teaching"], ["#/teacher/scores", "Scores", "sheet", "Teaching"], ["#/teacher/progress", "Progress", "chart", "Teaching"], ["#/teacher/reports", "Reports", "report", "Teaching"], ["#/teacher/calendar", "Calendar", "calendar", "Teaching"], ["#/teacher/students", "Students", "people", "Class"]],
   parent: [["#/parent", "My children", "child", "Family"]],
 };
 const ROLE_LABEL = { owner: "Platform owner", admin: "School admin", teacher: "Teacher", parent: "Parent" };
@@ -64,6 +65,7 @@ async function route() {
     if (role === "parent") return await parentView(view);
     if (state.isOwner && !state.schoolId) { if (b === "audit") return await auditView(view); if (b === "settings") return await ownerSettingsView(view); return await ownerSchoolsView(view, manageSchool); }
     const sec = b || ""; const tab = c;
+    if (a === "teacher" && sec === "") return teacherHomeView(view);
     if (sec === "audit") return await auditView(view);
     if (a === "admin" || state.isOwner) { if (sec === "") return await overviewView(view); if (sec === "teachers") return await teachersView(view); if (sec === "setup") return await setupView(view); }
     if (sec === "students") return studentsView(view); if (sec === "attendance") return await attendanceView(view, tab || "register"); if (sec === "scores") return await scoresView(view); if (sec === "reports") return await reportsView(view); if (sec === "progress") return await progressView(view); if (sec === "calendar") return await calendarView(view);
