@@ -105,3 +105,7 @@ Scoring, ranking, grade logic, attendance, report-card builder and print layout,
 - Scores: filter card is sticky only on wider screens; status pills scroll in one row; "Saved" chip sits in the picker corner.
 - Students: filters use two columns on phones; the bulk-action bar appears only when someone is ticked.
 - Reports: selects share a row.
+
+## Sixth pass: import daily attendance from the older app
+- Old app: "Export daily marks" button on its Term tab downloads one row per student per registered day (Date, Name, Gender, AM, PM, Note), with holidays as HOLIDAY rows.
+- Termbook: Attendance, Term tab, admin only, "Import daily marks". Students are matched by name inside the chosen class; days that already hold marks are never overwritten; weekends and dates outside the term are skipped; holidays are added only if missing; parents' per-student records are synced like a normal register save.
