@@ -45,7 +45,8 @@ export function studentsView(host) {
     const rows = currentRows(); const pages = Math.max(1, Math.ceil(rows.length / PAGE)); ui.page = Math.min(ui.page, pages - 1);
     const view = rows.slice(ui.page * PAGE, ui.page * PAGE + PAGE);
     const selected = [...ui.sel].filter((id) => all.some((s) => s.id === id));
-    const bar = isAdmin ? h("div", { class: "bulk", role: "toolbar", "aria-label": "Actions for selected students" },
+    // The action bar appears once something is ticked, so an empty bar never takes up room.
+    const bar = isAdmin && selected.length ? h("div", { class: "bulk", role: "toolbar", "aria-label": "Actions for selected students" },
       h("strong", {}, `${selected.length} selected`),
       ui.deleted ? h("button", { class: "btn btn-sm", disabled: !selected.length, onclick: () => act("restore", selected) }, "Restore") : [
         h("button", { class: "btn btn-sm", disabled: !selected.length, onclick: () => act("promote", selected) }, "Promote"),

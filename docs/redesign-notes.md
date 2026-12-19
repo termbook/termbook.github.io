@@ -97,3 +97,11 @@ Scoring, ranking, grade logic, attendance, report-card builder and print layout,
 - **Visible to the class teacher:** the student dialog shows admission number and code (read only) for students in the teacher's own class. Subject teachers cannot see codes. Admin and owner can also create, replace and revoke, as before.
 - **`firestore.rules` changed on owner request:** `accessCodes` read is now allowed for the class teacher of that student's class (write stays admin/owner only). Parents still cannot read codes. New rules test added in `tests/rules.test.js`; the emulator could not be downloaded in this environment, so **run `npm run test:rules` before merging**. Deploy the rules after merging (`firebase deploy --only firestore:rules`) or the class-teacher view will show "No active code".
 - Not run against live data: this environment has no access to your Firebase project. The tool runs in the app, by the admin, after deployment.
+
+## Fifth pass: phone polish and CSS merge
+- Merged the "compact" override layer into the base rules in `app.css` (computed styles compared before and after on a probe page at 390px and 1100px: no differences except the intended fix below). Removed the 900-959px rule that dropped bottom padding while the tab bar was still showing.
+- Cards and panels no longer get a stray 24px gap above their first heading.
+- Attendance: AM/PM switches carry visible labels, rings sit side by side, date picker gets its own full-width row (month no longer truncated), rings and progress hide on weekends and holidays, "Today" shows only when another day is open.
+- Scores: filter card is sticky only on wider screens; status pills scroll in one row; "Saved" chip sits in the picker corner.
+- Students: filters use two columns on phones; the bulk-action bar appears only when someone is ticked.
+- Reports: selects share a row.
