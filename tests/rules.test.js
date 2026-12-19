@@ -34,6 +34,7 @@ beforeEach(async () => {
       "schools/s1/students/st2": { name: "B", classKey: "SS1|A", class: "SS1", arm: "A", admissionNo: "B1", status: "active" },
       "schools/s1/students/st1/private/info": { religion: "x", phone: "0803" },
       "schools/s1/accessCodes/st1": { code: "ABC123", active: true, studentId: "st1" },
+      "schools/s1/accessCodes/st2": { code: "XYZ789", active: true, studentId: "st2" },
       "schools/s1/terms/t1": { published: false },
       "schools/s1/terms/t2": { published: true },
       "schools/s1/links/parent1_st1": { uid: "parent1", studentId: "st1", code: "ABC123" },
@@ -233,6 +234,14 @@ describe("accounts and links", () => {
     await assertFails(setDoc(doc(db, "schools/s1/links/parent2_st1"), { uid: "parent2", studentId: "st1", code: "WRONG" }));
     await assertFails(getDoc(doc(db, "schools/s1/accessCodes/st1")));
     await assertSucceeds(setDoc(doc(db, "schools/s1/links/parent2_st1"), { uid: "parent2", studentId: "st1", code: "ABC123" }));
+  });
+  it("a class teacher reads codes for their own class only, and cannot change them", async () => {
+    await assertSucceeds(getDoc(doc(as("ctch"), "schools/s1/accessCodes/st2")));
+    await assertFails(getDoc(doc(as("ctch"), "schools/s1/accessCodes/st1")));
+    await assertFails(getDoc(doc(as("subj"), "schools/s1/accessCodes/st1")));
+    await assertFails(getDoc(doc(as("other"), "schools/s1/accessCodes/st2")));
+    await assertFails(updateDoc(doc(as("ctch"), "schools/s1/accessCodes/st2"), { code: "HACKED" }));
+    await assertSucceeds(getDoc(doc(as("adm1"), "schools/s1/accessCodes/st1")));
   });
   it("revoking a link removes the parent's access", async () => {
     await assertSucceeds(deleteDoc(doc(as("adm1"), "schools/s1/links/parent1_st1")));

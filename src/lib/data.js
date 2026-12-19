@@ -1,7 +1,7 @@
 /** All Firestore reads and writes live here, so screens stay simple and every change can be audited. */
 import { db, auth } from "./firebase.js";
 import { state, effectiveSchoolId } from "./store.js";
-import { classKey } from "./students.js";
+import { classKey, makeAdmissionNo, makeAccessCode } from "./students.js";
 import { DEFAULT_WEIGHTS, DEFAULT_GRADES } from "./scores.js";
 import { DEFAULT_SUBJECTS_BY_LEVEL, unionSubjects, sameStructure } from "./structure.js";
 import {
@@ -202,6 +202,29 @@ export async function revokeAccess(student) {
   const links = await getDocs(query(col(sp("links")), where("studentId", "==", student.id)));
   await Promise.all(links.docs.map((d) => deleteDoc(d.ref)));
   await audit("access_revoked", student.id, { links: links.size });
+}
+/**
+ * Gives every student in the list a new random admission number and makes sure each has an active parent access code
+ * (existing active codes are kept). Record ids stay the same, so scores, attendance and parent links keep working.
+ * allStudents is every student record, so a new number can never clash with a removed or former student.
+ */
+export async function regenerateCredentials(list, allStudents, onProgress) {
+  const nums = new Set(allStudents.map((s) => s.admissionNo)); const keys = new Set(allStudents.flatMap((s) => [s.id, studentIdFor(s.admissionNo)]));
+  const fresh = () => { for (;;) { const n = makeAdmissionNo(nums); nums.add(n); const k = studentIdFor(n); if (!keys.has(k)) { keys.add(k); return n; } } };
+  const rows = []; let i = 0;
+  for (const s of list) {
+    const admissionNo = fresh(); await updateStudent(s.id, { admissionNo }, null, s);
+    let c = await loadAccessCode(s.id).catch(() => null);
+    if (!c?.active) { c = { code: makeAccessCode(), active: true }; await issueAccessCode(s, c.code); }
+    rows.push([s.name, s.class, s.arm, admissionNo, c.code]); onProgress?.(++i, list.length);
+  }
+  await audit("credentials_regenerated", sp("students"), { count: list.length });
+  return rows;
+}
+export async function loadCredentials(list) {
+  const rows = [];
+  for (const s of list) { const c = await loadAccessCode(s.id).catch(() => null); rows.push([s.name, s.class, s.arm, s.admissionNo, c?.active ? c.code : ""]); }
+  return rows;
 }
 export async function loadAccessCode(studentId) { const s = await getDoc(ref(sp(`accessCodes/${studentId}`))); return s.exists() ? s.data() : null; }
 /** Parent links a child. The rules compare the code on the server; the code is never readable by the parent. */

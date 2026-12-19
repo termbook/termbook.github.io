@@ -1,7 +1,7 @@
 import { h, mount, toast, confirmDialog, formDialog, field, empty, skeleton, downloadCsv, initials } from "../lib/dom.js";
 import { state, roleOf, effectiveSchoolId } from "../lib/store.js";
-import { watchStudents, addStudent, addStudents, updateStudent, bulkStudentAction, loadPrivate, issueAccessCode, revokeAccess, loadAccessCode, studentIdFor } from "../lib/data.js";
-import { STATUS, LEFT_REASONS, classKey, promotionTarget, findDuplicates, filterStudents, parseStudentRows, parseStudentTable, readStudentFile, TEMPLATE_HEADERS, makeAdmissionNo, makeAccessCode, normName } from "../lib/students.js";
+import { watchStudents, addStudent, addStudents, updateStudent, bulkStudentAction, loadPrivate, issueAccessCode, revokeAccess, loadAccessCode, studentIdFor, regenerateCredentials, loadCredentials } from "../lib/data.js";
+import { STATUS, LEFT_REASONS, classKey, promotionTarget, findDuplicates, filterStudents, parseStudentRows, parseStudentTable, readStudentFile, TEMPLATE_HEADERS, makeAdmissionNo, makeAccessCode, normName, isEnrolled } from "../lib/students.js";
 import { input, select, classPicker, allArms, classLabel, friendlyAuthError, loadNg } from "./common.js";
 import { FIELDS, fieldByKey, splitExtra, cleanNin, guardianFrom, guardianChoice } from "../lib/studentFields.js";
 import { armsOf } from "../lib/structure.js";
@@ -32,7 +32,8 @@ export function studentsView(host) {
   mount(body, h("div", { class: "toolbar" }, canAdd ? h("button", { class: "btn btn-primary", type: "button", onclick: () => editDialog(null) }, "Add student") : null,
       canAdd ? h("button", { class: "btn", type: "button", onclick: bulkAddDialog }, "Paste or import list") : null,
       canAdd ? h("button", { class: "btn", type: "button", onclick: () => downloadCsv("students-template.csv", [TEMPLATE_HEADERS]) }, "Download template") : null,
-      h("button", { class: "btn", type: "button", onclick: () => exportCsv(currentRows()) }, "Export CSV")),
+      h("button", { class: "btn", type: "button", onclick: () => exportCsv(currentRows()) }, "Export CSV"),
+      isAdmin ? h("button", { class: "btn", type: "button", onclick: credentialsDialog }, "Admission numbers and codes") : null),
     h("div", { class: "filters" }, search, clsSel, armSel, statusSel, isAdmin ? h("label", { class: "chk" }, delChk, "Show removed") : null), listHost);
   const currentRows = () => filterStudents(all || [], { q: ui.q, cls: ui.cls, arm: ui.arm, status: ui.status, showDeleted: ui.deleted }).sort((x, y) => x.name.localeCompare(y.name));
   function draw() {
@@ -64,6 +65,19 @@ export function studentsView(host) {
       : empty("No students match", ui.status === "active" && !all.length ? "Add students one by one or paste a list to get started." : "Try a different search or filter.");
     const pager = pages > 1 ? h("div", { class: "pager" }, h("button", { class: "btn btn-sm", disabled: ui.page === 0, onclick: () => { ui.page--; drawList(); } }, "Previous"), h("span", {}, `Page ${ui.page + 1} of ${pages} (${rows.length} students)`), h("button", { class: "btn btn-sm", disabled: ui.page >= pages - 1, onclick: () => { ui.page++; drawList(); } }, "Next")) : h("p", { class: "muted" }, `${rows.length} student${rows.length === 1 ? "" : "s"}`);
     mount(listHost, bar, table, pager);
+  }
+
+  function credentialsDialog() {
+    const list = all.filter(isEnrolled); const msg = h("p", { role: "status", class: "muted" }); const HEAD = [["Name", "Class", "Arm", "Admission no.", "Parent access code"]];
+    formDialog("Admission numbers and parent codes", (close) => { const go = h("button", { class: "btn btn-primary", type: "button" }, `Generate for ${list.length} students`); const dl = h("button", { class: "btn", type: "button" }, "Download current list");
+      dl.onclick = async () => { dl.disabled = true; msg.textContent = "Loading codes…"; try { downloadCsv("admission-numbers-and-codes.csv", [...HEAD, ...(await loadCredentials(list))]); msg.textContent = "Downloaded."; } catch (e) { msg.textContent = friendlyAuthError(e); } dl.disabled = false; };
+      go.onclick = async () => {
+        if (!(await confirmDialog({ title: "Replace every admission number?", body: "Each current student gets a new random admission number. Scores, attendance and parents already linked are not affected, but the old numbers stop working for linking new parents. Students with no active parent code get one; existing codes are kept.", confirmLabel: "Generate", danger: true }))) return;
+        go.disabled = dl.disabled = true;
+        try { const rows = await regenerateCredentials(list, all, (n, t) => { msg.textContent = `Working… ${n} of ${t}`; }); downloadCsv("admission-numbers-and-codes.csv", [...HEAD, ...rows]); msg.textContent = `Done. ${rows.length} students updated and the list was downloaded. Keep it safe: it contains parent codes.`; toast("Admission numbers and codes generated"); }
+        catch (e) { msg.textContent = `Stopped: ${friendlyAuthError(e)}. Some students may already have new numbers; run it again to finish.`; go.disabled = dl.disabled = false; }
+      };
+      return h("div", {}, h("p", {}, `This covers ${list.length} current students. Numbers look like ${new Date().getFullYear()}/48213. Do not close this window until it says Done.`), h("div", { class: "stack-row" }, go, dl, h("button", { class: "btn btn-quiet", type: "button", onclick: () => close() }, "Close")), msg); });
   }
 
   function exportCsv(rows) { downloadCsv("students.csv", [["Name", "Gender", "Class", "Arm", "Admission no.", "Status", "Repeater", "Date of birth"], ...rows.map((s) => [s.name, s.gender, s.class, s.arm, s.admissionNo, STATUS[s.status] || s.status, s.repeater ? "Yes" : "", showDate(s.dob)])]); }
@@ -131,11 +145,11 @@ export function studentsView(host) {
     if (s && showPrivate) loadPrivate(s.id).then((p) => { for (const f of FIELDS) if (f.store === "private") setVal(f.key, f.key === "relationship" ? guardianChoice(p[f.key]) : p[f.key]); syncGuardian(); if (p.religion) { relOn.checked = true; rel.hidden = false; rel.value = p.religion; } if (ng.length) { stateSel().value = p.stateOfOrigin || ""; fillLga(p.lgaOfOrigin || ""); } });
     if (isNew) setVal("nationality", "Nigerian");
     const out = h("p", { class: "form-msg", role: "alert", hidden: true }); const codeBox = h("div", {});
-    if (s && isAdmin) renderCode();
+    if (s && (isAdmin || s.classKey === addKeys)) renderCode();
     async function renderCode() {
       const c = await loadAccessCode(s.id).catch(() => null);
-      mount(codeBox, h("h3", {}, "Parent access code"), c?.active ? h("p", {}, "Code: ", h("strong", { class: "code" }, c.code), " Share it with the parent, together with the admission number.") : h("p", { class: "muted" }, "No active code."),
-        h("div", { class: "stack-row" }, h("button", { class: "btn btn-sm", type: "button", onclick: async () => { await issueAccessCode(s, makeAccessCode()); renderCode(); } }, c?.active ? "Replace code" : "Create code"),
+      mount(codeBox, h("h3", {}, "Parent access code"), c?.active ? h("p", {}, "Admission no.: ", h("strong", {}, s.admissionNo), " · Code: ", h("strong", { class: "code" }, c.code), isAdmin ? " Share both with the parent." : " Give both to the parent.") : h("p", { class: "muted" }, "No active code."),
+        !isAdmin ? null : h("div", { class: "stack-row" }, h("button", { class: "btn btn-sm", type: "button", onclick: async () => { await issueAccessCode(s, makeAccessCode()); renderCode(); } }, c?.active ? "Replace code" : "Create code"),
           c?.active ? h("button", { class: "btn btn-sm btn-danger-quiet", type: "button", onclick: async () => { if (await confirmDialog({ title: "Revoke parent access?", body: "The code stops working and any linked parent loses access.", confirmLabel: "Revoke", danger: true })) { await revokeAccess(s); renderCode(); } } }, "Revoke access") : null));
     }
     const save = h("button", { class: "btn btn-primary", type: "submit" }, isNew ? "Add student" : "Save changes");
