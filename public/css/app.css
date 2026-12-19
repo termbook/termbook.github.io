@@ -606,3 +606,29 @@ h2.inline{display:inline;margin:0 0 0 var(--space-3)}
 @keyframes tickpop{from{transform:scale(.3);opacity:0}60%{transform:scale(1.25)}to{transform:scale(1);opacity:1}}
 .wseg{transition:flex-grow var(--dur-3) var(--ease)}
 @media (prefers-reduced-motion:reduce){.ring-fg,.toast-ok::before{animation:none}.wseg{transition:none}}
+
+/* Setup: premium layout. One readable column, clear steps, calm cards. */
+.setup{max-width:52rem;margin-inline:auto}
+.setup h1{margin-bottom:var(--space-4)}
+.setup-tabs{display:flex;gap:var(--space-2);overflow-x:auto;padding:6px;margin:0 0 var(--space-3);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-pill);box-shadow:var(--shadow-1);scrollbar-width:none}
+.setup-tabs::-webkit-scrollbar{display:none}
+.setup-tabs button{display:inline-flex;align-items:center;gap:var(--space-2);flex:none;min-height:44px;padding:0 var(--space-4) 0 var(--space-2);border:0;border-radius:var(--radius-pill);background:transparent;color:var(--text-muted);font:600 var(--step--1)/1 var(--font-body);cursor:pointer;white-space:nowrap;transition:background var(--dur-2) var(--ease),color var(--dur-2) var(--ease)}
+.setup-tabs button:hover{background:var(--surface-2);color:var(--text)}
+.setup-tabs .tn{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--surface-3);color:var(--text-muted);font-size:var(--step--2);font-weight:800;font-variant-numeric:tabular-nums}
+.setup-tabs button[data-done=true] .tn{background:var(--success-soft);color:var(--success)}
+.setup-tabs button[aria-selected=true]{background:var(--primary);color:var(--on-primary);box-shadow:0 4px 14px -6px var(--primary)}
+.setup-tabs button[aria-selected=true] .tn{background:rgba(255,255,255,.22);color:inherit}
+.setup progress{display:block;width:100%;height:4px;margin:var(--space-3) 0 var(--space-5);border:0;border-radius:var(--radius-pill);background:var(--surface-3);appearance:none}
+.setup progress::-webkit-progress-bar{background:var(--surface-3);border-radius:var(--radius-pill)}
+.setup progress::-webkit-progress-value{background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:var(--radius-pill);transition:width var(--dur-3) var(--ease)}
+.setup progress::-moz-progress-bar{background:var(--primary);border-radius:var(--radius-pill)}
+.setup-intro{margin-bottom:var(--space-5)}
+.setup-intro .eyebrow{margin:0 0 var(--space-1);font-size:var(--step--2);font-weight:800;letter-spacing:var(--track-wide);text-transform:uppercase;color:var(--primary)}
+.setup-intro h2{margin:0 0 var(--space-1);font-size:var(--step-2)}
+.setup-intro p{margin:0}
+.setup-panel{display:grid;gap:var(--space-5)}
+.setup-panel>.card{padding:var(--space-6);border-radius:var(--radius-lg);box-shadow:var(--shadow-2);border:1px solid var(--border)}
+.setup-panel>.card>h2{font-size:var(--step-1);margin-bottom:var(--space-2);padding-bottom:var(--space-3);border-bottom:1px solid var(--border)}
+.setup-panel .field{margin-top:var(--space-4)}
+.setup-pager{display:flex;justify-content:space-between;gap:var(--space-3);margin-top:var(--space-6);padding-top:var(--space-4);border-top:1px solid var(--border)}
+@media (max-width:719px){.setup-panel>.card{padding:var(--space-4)}.setup-tabs{border-radius:var(--radius-lg)}}

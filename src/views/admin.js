@@ -144,9 +144,16 @@ export async function setupView(host) {
       const sheets = await exportCollection("sheets"); add("Scores", sheets.flatMap((sh) => Object.entries(sh.scores || {}).flatMap(([tm, byS]) => Object.entries(byS).map(([sid, r]) => ({ session: sh.session, term: tm, class: sh.classKey, subject: sh.subject, studentId: sid, ...r })))));
       XLSX.writeFile(wb, `${s.name.replace(/\W+/g, "_")}_backup_${new Date().toISOString().slice(0, 10)}.xlsx`); bkMsg.hidden = true; } catch (err) { fail(bkMsg, friendlyAuthError(err)); } e.target.disabled = false; } }, "Download backup (Excel)"));
   const groups = [["School", "Name, address and contacts", [detailsCard]], ["Classes", "Classes, arms and subjects", [structureCard]], ["Term", "Session, term and dates", [termCard]], ["Grading", "Marks, weights and grades", [scoringCard]], ["Report card", "Heading, logos and comments", [reportCard]], ["Records", "Rebuild and back up", [rebuildCard, backupCard]]];
-  const panelHost = h("div", { class: "cards", role: "tabpanel" }); const tabHost = h("div", { class: "setup-tabs", role: "tablist", "aria-label": "Setup sections" });
-  const show = (i) => { setupTab = i; tabHost.querySelectorAll("button").forEach((b, j) => { b.setAttribute("aria-selected", String(i === j)); b.tabIndex = i === j ? 0 : -1; }); mount(panelHost, h("p", { class: "muted" }, `Step ${i + 1} of ${groups.length}: ${groups[i][1]}. You can skip around and come back; each section saves on its own.`), groups[i][2]); };
-  groups.forEach(([name], i) => tabHost.append(h("button", { class: "tabbtn", type: "button", role: "tab", onclick: () => show(i), onkeydown: (e) => { const n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : null; if (n !== null && groups[n]) { e.preventDefault(); show(n); tabHost.children[n].focus(); } } }, `${i + 1}. ${name}`)));
+  const panelHost = h("div", { class: "setup-panel", role: "tabpanel" }); const tabHost = h("div", { class: "setup-tabs", role: "tablist", "aria-label": "Setup sections" });
+  const intro = h("div", { class: "setup-intro" }); const prog = h("progress", { max: groups.length, "aria-hidden": "true" }); const pager = h("div", { class: "setup-pager" });
+  const show = (i) => {
+    setupTab = i; tabHost.querySelectorAll("button").forEach((b, j) => { b.setAttribute("aria-selected", String(i === j)); b.tabIndex = i === j ? 0 : -1; b.dataset.done = String(j < i); });
+    prog.value = i + 1; tabHost.children[i]?.scrollIntoView?.({ inline: "center", block: "nearest" });
+    mount(intro, h("p", { class: "eyebrow" }, `Step ${i + 1} of ${groups.length}`), h("h2", {}, groups[i][1]), h("p", { class: "muted" }, "Each section saves on its own, so you can skip around and come back."));
+    mount(panelHost, groups[i][2]);
+    mount(pager, i > 0 ? h("button", { class: "btn", type: "button", onclick: () => { show(i - 1); window.scrollTo({ top: 0 }); } }, "Back") : h("span", {}), i < groups.length - 1 ? h("button", { class: "btn btn-primary", type: "button", onclick: () => { show(i + 1); window.scrollTo({ top: 0 }); } }, `Next: ${groups[i + 1][0]}`) : h("span", {}));
+  };
+  groups.forEach(([name], i) => tabHost.append(h("button", { class: "tabbtn", type: "button", role: "tab", onclick: () => show(i), onkeydown: (e) => { const n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : null; if (n !== null && groups[n]) { e.preventDefault(); show(n); tabHost.children[n].focus(); } } }, h("span", { class: "tn" }, String(i + 1)), name)));
   show(Math.min(setupTab, groups.length - 1));
-  mount(host, h("h1", {}, "Setup"), tabHost, panelHost);
+  mount(host, h("div", { class: "setup" }, h("h1", {}, "Setup"), tabHost, prog, intro, panelHost, pager));
 }
