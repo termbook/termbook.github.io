@@ -121,8 +121,11 @@ service cloud.firestore {
           || isClassTeacher(sid, get(/databases/$(db)/documents/schools/$(sid)/students/$(resource.data.studentId)).data.classKey);
       }
 
+      // Admins and the owner manage codes. A class teacher may read (never write) the codes of students in their own class.
       match /accessCodes/{studentId} {
-        allow read, write: if isOwner() || isAdmin(sid);
+        allow read: if isOwner() || isAdmin(sid)
+          || isClassTeacher(sid, get(/databases/$(db)/documents/schools/$(sid)/students/$(studentId)).data.classKey);
+        allow write: if isOwner() || isAdmin(sid);
       }
 
       // A parent links to a child by creating this document. The code is compared by the rules, never sent back.
