@@ -625,3 +625,4 @@ h2.inline{display:inline;margin:0 0 0 var(--space-3)}
 .setup-panel .field{margin-top:var(--space-4)}
 .setup-pager{display:flex;justify-content:space-between;gap:var(--space-3);margin-top:var(--space-6);padding-top:var(--space-4);border-top:1px solid var(--border)}
 @media (max-width:719px){.setup-panel>.card{padding:var(--space-4)}.setup-tabs{border-radius:var(--radius-lg)}}
+.att-count{font-weight:600;font-variant-numeric:tabular-nums;margin-bottom:2px}
