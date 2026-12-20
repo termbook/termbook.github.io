@@ -109,3 +109,6 @@ Scoring, ranking, grade logic, attendance, report-card builder and print layout,
 ## Sixth pass: import daily attendance from the older app
 - Old app: "Export daily marks" button on its Term tab downloads one row per student per registered day (Date, Name, Gender, AM, PM, Note), with holidays as HOLIDAY rows.
 - Termbook: Attendance, Term tab, admin only, "Import daily marks". Students are matched by name inside the chosen class; days that already hold marks are never overwritten; weekends and dates outside the term are skipped; holidays are added only if missing; parents' per-student records are synced like a normal register save.
+
+## Seventh pass: Term attendance matches the older app
+- Term tab shows "present / opened" counts with the percentage, a "Times school opened" tile, a Whole class table (Males, Females, Grand total) and the same CSV columns (Times present, Times school opened, Percent, plus total rows). Weekly CSV uses Points, Max, Percent.
