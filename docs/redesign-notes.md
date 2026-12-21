@@ -112,3 +112,8 @@ Scoring, ranking, grade logic, attendance, report-card builder and print layout,
 
 ## Seventh pass: Term attendance matches the older app
 - Term tab shows "present / opened" counts with the percentage, a "Times school opened" tile, a Whole class table (Males, Females, Grand total) and the same CSV columns (Times present, Times school opened, Percent, plus total rows). Weekly CSV uses Points, Max, Percent.
+
+## Eighth pass: light only, sitemap
+- Owner decided on a light-only app. The dark theme toggle, its saved setting script (`public/js/theme.js`) and the dark colour rules in `tokens.css` were removed. Report cards and printing are unchanged. A saved "dark" setting in a browser is now ignored.
+- `sitemap.xml` now lists the help pages as well as the home page (an earlier note said it did, but it did not).
+- Service worker cache bumped to `termbook-shell-v5`.
